@@ -3,7 +3,7 @@
 const L = require('./labirinto.js');
 let prove = 0, errori = 0;
 function ok(c, m) { prove++; if (!c) { errori++; console.log('✗ ' + m); } }
-for (const g of Object.keys(L.GRADI)) {
+for (const g of Object.keys(L.GRADI).filter(x => !L.GRADI[x].tappe)) {
   const d = L.GRADI[g], somma = { strada: 0, bivi: 0, vicolo: 0 }, N = 1500, diversi = new Set();
   let peggio = 0;
   for (let k = 1; k <= N; k++) {
@@ -23,6 +23,25 @@ for (const g of Object.keys(L.GRADI)) {
   }
   ok(JSON.stringify(L.crea(g, 42)) === JSON.stringify(L.crea(g, 42)), g + ': stesso numero, stesso schema');
   console.log(g, 'schemi diversi', diversi.size + '/' + N, 'medie', Object.keys(somma).map(x => x + ' ' + (somma[x] / N).toFixed(1)).join(', '), 'più lento', peggio.toFixed(0) + ' ms');
+}
+for (const g of Object.keys(L.GRADI).filter(x => L.GRADI[x].tappe)) {
+  const d = L.GRADI[g], N = 300, tempi = [];
+  let lung = 0, vie = 0;
+  for (let k = 1; k <= N; k++) {
+    const t = process.hrtime.bigint(), l = L.crea(g, k), nome = g + ' ' + k;
+    tempi.push(Number(process.hrtime.bigint() - t) / 1e6);
+    const tutte = L.tutteLeStrade(l.aperte, l.entrata, l.uscita, 1e6), buone = tutte.filter(s => L.completa(l, s));
+    ok(l.tappe.length === d.tappe, nome + ': numero di tappe');
+    ok(buone.length === 1 && String(buone[0]) === String(l.soluzione), nome + ': una sola strada tocca tutte le tappe');
+    ok(l.soluzione.every((c, i, s) => !i || l.aperte[s[i - 1]].includes(c)), nome + ': la soluzione non attraversa muri');
+    ok(tutte.some(s => s.length < l.soluzione.length), nome + ': la via più breve non basta');
+    ok(l.aperte.every((v, c) => v.every(x => l.aperte[x].includes(c))), nome + ': passaggi aperti nei due versi');
+    ok(l.aperte.every((_, c) => L.strada(l.aperte, l.entrata, c)[0] === l.entrata), nome + ': tutte le caselle raggiungibili');
+    lung += l.soluzione.length; vie += tutte.length;
+  }
+  ok(JSON.stringify(L.crea(g, 42)) === JSON.stringify(L.crea(g, 42)), g + ': stesso numero, stesso schema');
+  tempi.sort((a, b) => a - b);
+  console.log(g, 'media strada', (lung / N).toFixed(1), 'strade verso l\'uscita', (vie / N).toFixed(1), 'tempo tipico', tempi[N / 2].toFixed(0) + ' ms, più lento', tempi[N - 1].toFixed(0) + ' ms');
 }
 console.log(errori ? errori + ' errori su ' + prove : 'OK: ' + prove + ' controlli');
 process.exit(errori ? 1 : 0);

@@ -21,8 +21,9 @@ Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/l
 ## Trova la strada
 
 - Ogni schema nasce da grado e numero (1–9999): gli stessi valori danno lo stesso labirinto su ogni dispositivo. **Cambiare il generatore o le soglie in `GRADI` cambia tutti gli schemi numerati.**
-- Tra due caselle c'è sempre una sola strada.
-- Per ora ci sono Passeggiata (6 × 6) e Sfida (9 × 9). Mancano Impresa e Leggenda.
+- Passeggiata (6 × 6) e Sfida (9 × 9): tra due caselle c'è sempre una sola strada.
+- Impresa (10 × 10, una tappa) e Leggenda (12 × 12, tre tappe): ci sono più strade, ma una sola tocca tutte le tappe senza ripassare sulla stessa casella.
+- La Leggenda per ora è aperta: il patto d'ingresso richiede le sessioni.
 
 ## Da fare
 

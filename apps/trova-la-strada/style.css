@@ -4,7 +4,7 @@
 .gioco{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
 .schema{display:flex;flex-direction:column;align-items:center}
 #mappa{display:block;width:100%;max-width:max(300px,calc(100dvh - 210px));height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border-radius:8px;outline-offset:4px}
-#mappa text{font:600 .34px system-ui,sans-serif;fill:var(--text-soft)}
+#mappa text{font-family:system-ui,sans-serif;font-weight:600;fill:var(--text-soft)}
 .pannello{display:flex;flex-direction:column;gap:.75rem;align-self:start}
 .coppia{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}

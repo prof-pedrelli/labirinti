@@ -6,9 +6,16 @@ const L = window.Labirinto, $ = id => document.getElementById(id), mappa = $('ma
 const CHIAVE = 'labirinti.trova-la-strada.v1';
 const DESCRIZIONE = {
   passeggiata: 'Labirinto 6 × 6: pochi bivi e vicoli ciechi corti.',
-  sfida: 'Labirinto 9 × 9: più bivi e vicoli ciechi più lunghi.'
+  sfida: 'Labirinto 9 × 9: più bivi e vicoli ciechi più lunghi.',
+  impresa: 'Labirinto 10 × 10 con più strade: una sola passa dalla tappa.',
+  leggenda: 'Labirinto 12 × 12 con molte strade e tre tappe da toccare. Per ora è aperta a tutti; il patto arriverà con le sessioni.'
 };
-const BENVENUTO = 'Sbagliare strada fa parte del gioco: torna indietro e prova un altro ramo.';
+function invito() {
+  const t = lab.tappe.length;
+  if (!t) return 'Sbagliare strada fa parte del gioco: torna indietro e prova un altro ramo.';
+  return (t === 1 ? 'Passa dalla tappa' : 'Passa da tutte e ' + (t === 3 ? 'tre' : t) + ' le tappe, nell\'ordine che vuoi,') +
+    ' prima di uscire. La strada non può ripassare sulla stessa casella.';
+}
 
 let lab, percorso, segni, provate, passi, finito, svelato, aiuti, faro, cambio, messaggio;
 
@@ -19,10 +26,10 @@ function apri(grado, numero, salvato) {
   finito = svelato = false; aiuti = 0; faro = cambio = null;
   if (salvato) {
     percorso = salvato.percorso; segni = new Set(salvato.segni); provate = new Set(salvato.provate);
-    svelato = salvato.svelato; finito = svelato || percorso.at(-1) === lab.uscita;
+    svelato = salvato.svelato; finito = svelato || L.completa(lab, percorso);
   }
   $('grado').value = grado; $('numero').value = numero; $('descrizione').textContent = DESCRIZIONE[grado];
-  if (finito) fine(); else di(BENVENUTO);
+  if (finito) fine(); else di(invito());
   disegna();
 }
 function salva() {
@@ -35,7 +42,7 @@ function leggi() {
     const s = JSON.parse(localStorage.getItem(CHIAVE));
     if (!s || !L.GRADI[s.grado] || !numeroValido(s.numero)) return null;
     const l = L.crea(s.grado, s.numero);
-    const buono = s.percorso[0] === l.entrata && s.percorso.every((c, i) => !i || l.aperte[s.percorso[i - 1]].includes(c));
+    const buono = s.percorso[0] === l.entrata && s.percorso.every((c, i) => !i || l.aperte[s.percorso[i - 1]].includes(c)) && new Set(s.percorso).size === s.percorso.length;
     return buono && Array.isArray(s.segni) && Array.isArray(s.provate) ? s : null;
   } catch (e) { return null; }
 }
@@ -52,7 +59,7 @@ function fine() {
 function nome(c) { return 'riga ' + (Math.floor(c / lab.n) + 1) + ', colonna ' + (c % lab.n + 1); }
 function racconta() {
   const c = percorso.at(-1), n = lab.n, d = lab.aperte[c].map(x => x === c - n ? 'su' : x === c + n ? 'giù' : x === c + 1 ? 'destra' : 'sinistra');
-  $('voce').textContent = 'Sei in ' + nome(c) + (c === lab.uscita ? ', uscita.' : '. Aperto verso: ' + d.join(', ') + '.');
+  $('voce').textContent = 'Sei in ' + nome(c) + (lab.tappe.includes(c) ? ', una tappa' : '') + (c === lab.uscita ? ', uscita.' : '. Aperto verso: ' + d.join(', ') + '.');
 }
 
 /* ---------- Disegno ---------- */
@@ -65,10 +72,10 @@ function disegna() {
     if (k < n - 1 && !lab.aperte[c].includes(c + 1)) muri += `M${k + 1} ${r}v1`;
     if (r < n - 1 && !lab.aperte[c].includes(c + n)) muri += `M${k} ${r + 1}h1`;
   }
-  const e = lab.entrata, u = lab.uscita % n;
+  const e = lab.entrata, u = lab.uscita % n, f = Math.max(.34, n * .042), q = f / .34;   // f = grandezza delle scritte: cresce con la griglia, così si leggono anche sul telefono
   muri += `M${e} 0H0V${n}H${u}M${u + 1} ${n}H${n}V0H${e + 1}`;
-  const testo = (k, yy, t) => k > n - 2 ? `<text x="${k + .1}" y="${yy}" text-anchor="end">${t}</text>` : `<text x="${k + .9}" y="${yy}">${t}</text>`;
-  const freccia = (k, yy) => `<path d="M${k + .5} ${yy}v.34m-.15 -.15l.15 .15l.15 -.15" fill="none" stroke="var(--text-soft)" stroke-width=".07" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const testo = (k, yy, t) => k > n - 2 ? `<text x="${k + .5 - .4 * q}" y="${yy}" font-size="${f}" text-anchor="end">${t}</text>` : `<text x="${k + .5 + .4 * q}" y="${yy}" font-size="${f}">${t}</text>`;
+  const freccia = (k, yy) => `<path d="M${k + .5} ${yy}v${.34 * q}m${-.15 * q} ${-.15 * q}l${.15 * q} ${.15 * q}l${.15 * q} ${-.15 * q}" fill="none" stroke="var(--text-soft)" stroke-width=".07" stroke-linecap="round" stroke-linejoin="round"/>`;
   const testa = percorso.at(-1), inStrada = new Set(percorso);
   let s = `<rect width="${n}" height="${n}" fill="var(--surface)"/>`;
   s += `<rect x="${u}" y="${n - 1}" width="1" height="1" fill="var(--ok-soft)"/>`;
@@ -77,11 +84,17 @@ function disegna() {
   s += `<path d="${linea(percorso)}" fill="none" stroke="var(--brand)" stroke-width=".3" stroke-linecap="round" stroke-linejoin="round"/>`;
   if (svelato) s += `<path d="${linea(lab.soluzione)}" fill="none" stroke="var(--hint)" stroke-width=".1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".18 .2"/>`;
   s += `<path d="${muri}" fill="none" stroke="var(--text)" stroke-width="${n > 6 ? .11 : .09}" stroke-linecap="round"/>`;
+  lab.tappe.forEach(c => {
+    const fatta = inStrada.has(c);
+    s += `<circle cx="${x(c)}" cy="${y(c)}" r=".33" fill="var(${fatta ? '--ok-text' : '--ok-soft'})" stroke="var(--ok-text)" stroke-width=".08"/>`;
+    s += fatta ? `<path d="M${x(c) - .15} ${y(c)}l.1 .12l.2 -.24" fill="none" stroke="var(--surface)" stroke-width=".09" stroke-linecap="round" stroke-linejoin="round"/>`
+               : `<path d="M${x(c) - .09} ${y(c) + .2}v-.4l.24 .12l-.24 .12" fill="none" stroke="var(--ok-text)" stroke-width=".07" stroke-linecap="round" stroke-linejoin="round"/>`;
+  });
   segni.forEach(c => { s += `<rect x="${x(c) - .15}" y="${y(c) - .15}" width=".3" height=".3" rx=".04" transform="rotate(45 ${x(c)} ${y(c)})" fill="var(--hint)" stroke="var(--surface)" stroke-width=".05"/>`; });
   if (cambio !== null) s += `<circle cx="${x(cambio)}" cy="${y(cambio)}" r=".38" fill="none" stroke="var(--hint)" stroke-width=".09"/>`;
-  s += `<circle cx="${x(testa)}" cy="${y(testa)}" r=".27" fill="var(--brand)" stroke="var(--surface)" stroke-width=".07"/>`;
-  s += freccia(e, -.46) + testo(e, -.17, 'Entrata') + freccia(u, n + .14) + testo(u, n + .42, 'Uscita');
-  mappa.setAttribute('viewBox', `-.15 -.6 ${n + .3} ${n + 1.2}`);
+  s += `<circle cx="${x(testa)}" cy="${y(testa)}" r="${lab.tappe.includes(testa) ? .4 : .27}" fill="${lab.tappe.includes(testa) ? 'none' : 'var(--brand)'}" stroke="var(${lab.tappe.includes(testa) ? '--brand' : '--surface'})" stroke-width="${lab.tappe.includes(testa) ? .1 : .07}"/>`;
+  s += freccia(e, -.12 - .34 * q) + testo(e, -.17 * q, 'Entrata') + freccia(u, n + .14) + testo(u, n + .08 + .34 * q, 'Uscita');
+  mappa.setAttribute('viewBox', `-.15 ${-.2 - .4 * q} ${n + .3} ${n + .4 + .8 * q}`);
   mappa.innerHTML = s;
   stato('annulla', !finito && passi.length); stato('aiuto', !finito && aiuti < 2);
   stato('soluzione', !finito); stato('ricomincia', percorso.length > 1 || segni.size || finito);
@@ -97,12 +110,17 @@ function passo(c) {
   const testa = percorso.at(-1);
   if (finito || c === testa || !lab.aperte[testa].includes(c)) return false;
   if (percorso.at(-2) === c) percorso.pop();
+  else if (testa === lab.uscita) return false;
+  else if (percorso.includes(c)) { di('Di lì sei già passato: la strada non può ripassare sulla stessa casella. Per cambiare, torna indietro.'); return false; }
   else percorso.push(c);
   provate.add(c);
   if (c === faro) faro = null;
   aiuti = 0;
-  if (c === lab.uscita) { finito = true; faro = null; fine(); }
-  else if (messaggio !== BENVENUTO) di(BENVENUTO);
+  if (L.completa(lab, percorso)) { finito = true; faro = null; fine(); }
+  else if (c === lab.uscita) {
+    const m = L.mancano(lab, percorso).length;
+    di('Sei all\'uscita, ma ' + (m === 1 ? 'manca una tappa' : 'mancano ' + m + ' tappe') + '. Torna indietro e cerca una strada che passi anche di lì.');
+  } else if (messaggio !== invito()) di(invito());
   return true;
 }
 /* Il dito può tagliare un angolo: se la casella è in diagonale si passa da quella in mezzo. */
@@ -187,8 +205,9 @@ premi('ricomincia', () => apri(lab.grado, lab.numero), 'Sei già all\'inizio.');
 premi('aiuto', () => {
   const bene = L.vaBene(lab, percorso);
   if (++aiuti === 1) {
-    di(bene ? 'Fin qui va bene: da dove sei puoi arrivare all\'uscita senza tornare indietro.'
-            : 'Da qui non si arriva all\'uscita: bisogna tornare indietro a un bivio. Quale? Se premi ancora, te lo mostro.', 'aiuto');
+    const tappe = lab.tappe.length ? (lab.tappe.length === 1 ? ' passando dalla tappa' : ' passando da tutte le tappe') : '';
+    di(bene ? 'Fin qui va bene: da dove sei puoi arrivare all\'uscita' + tappe + ' senza tornare indietro.'
+            : 'Da qui non si arriva all\'uscita' + tappe + ': bisogna tornare indietro a un bivio. Quale? Se premi ancora, te lo mostro.', 'aiuto');
     return;
   }
   faro = L.prossimoBivio(lab, percorso);
