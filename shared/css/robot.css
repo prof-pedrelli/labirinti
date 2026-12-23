@@ -1,0 +1,33 @@
+/* Labirinti – stili comuni a «Guida il robot» e «Trova gli errori»: mappa, programma, numero dello schema */
+#mappa { display: block; width: 100%; max-width: min(30rem, max(17rem, 48vh)); margin: 0 auto; height: auto; border-radius: var(--radius-sm); }
+#mappa:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#robot { transition: transform .3s ease-in-out; }
+#robot.subito { transition: none; }
+
+.stato { margin: .5rem 0 0; min-height: 3em; }
+.solo-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.icona { width: 1.35em; height: 1.35em; flex: none; }
+
+.esegui { display: grid; grid-template-columns: 1.6fr 1.4fr 1fr; gap: .4rem; }
+.esegui .btn { padding-inline: .3rem; white-space: nowrap; }
+
+.programma__testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; margin-bottom: .35rem; }
+.programma__testa h2 { font-size: 1rem; margin: 0; }
+.programma__testa span { font-size: .9rem; color: var(--text-soft); }
+.programma { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; min-height: 3.6rem; padding: .5rem; background: var(--surface-2); border-radius: var(--radius-sm); }
+.istr { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; height: 2.75rem; padding: 0; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-sm); cursor: pointer; }
+.istr small { position: absolute; left: .2rem; top: .05rem; font-size: .7rem; line-height: 1.2; color: var(--text-soft); }
+.istr .icona { margin-top: .35rem; }
+.istr--testo { padding: 0 .6rem; }
+.istr:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.istr.in-corso { background: var(--brand-soft); border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+.istr.da-vedere { background: var(--hint-soft); border-color: var(--hint); box-shadow: 0 0 0 2px var(--hint); }
+.gruppo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; max-width: 100%; padding: .35rem; border: 2px solid var(--brand); border-radius: var(--radius-sm); }
+.gruppo .istr--testo { font-weight: 600; }
+.gruppo__volte { min-width: 1.1rem; text-align: center; font-weight: 700; }
+#soluzione .istr, .chiuso .istr { cursor: default; }
+
+.numero { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.numero label { font-weight: 600; }
+.numero input { width: 5.5rem; }
+.numero p { flex-basis: 100%; margin: 0; font-size: .9rem; color: var(--text-soft); }

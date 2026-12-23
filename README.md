@@ -12,7 +12,10 @@ apps/trova-la-strada/      una cartella per app: index.html, style.css, app.js (
 shared/js/apps.js          registro delle app: gruppi, descrizioni, quattro gradi di ogni app
 shared/js/labirinto.js     motore: generazione degli schemi, soluzione, bivi, aiuti (nessuna interfaccia)
 shared/js/robot.js          motore di «Guida il robot»: schemi, esecuzione dei programmi, aiuti (usa labirinto.js)
-shared/js/*.test.js         controlli sui due motori
+shared/js/errori.js         motore di «Trova gli errori»: programmi con errori, correzioni, aiuti (usa robot.js)
+shared/js/mappa-robot.js    mappa con il robot e icone, comuni a «Guida il robot» e «Trova gli errori»
+shared/css/robot.css        stili comuni alle stesse due app
+shared/js/*.test.js         controlli sui tre motori
 shared/core/               parti comuni alle suite, copiate da Logica Lab: NON si modificano qui
 tools/aggiorna-da-logica-lab.js
 ```
@@ -32,7 +35,7 @@ Una nuova app segue le convenzioni di pagina di Logica Lab (`data-app`, `#level`
 
 ## Prova in locale
 
-Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js` e `node shared/js/robot.test.js`.
+Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js` e `node shared/js/errori.test.js`.
 
 ## Pubblicazione
 
@@ -58,7 +61,16 @@ GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a bra
 - Tre aiuti graduali (fin qui va bene?, dove guardare, quale istruzione serve); dopo il terzo si sblocca «Mostra la soluzione».
 - Quello che succede al robot si legge sotto la mappa (`#stato`); in `#feedback` vanno solo aiuti e conclusione, perché sul telefono il codice comune scorre la pagina fino a lì.
 
+## Trova gli errori
+
+- Il programma del robot è già scritto e contiene un numero dichiarato di errori. Si tocca un'istruzione e si corregge: le correzioni disponibili sono tante quanti gli errori, e una si può sempre rimettere com'era.
+- Passeggiata (5 × 5): un'istruzione sbagliata. Sfida (6 × 6): due errori; un'istruzione può essere sbagliata, mancare o essere di troppo. Impresa (7 × 7): due errori con «Ripeti», anche nel numero di volte. Leggenda (8 × 8): tre errori e la batteria, con lo stesso patto d'ingresso.
+- Il generatore controlla che con meno correzioni non si arrivi all'uscita. Va bene qualunque correzione che porti all'uscita, non solo quella prevista.
+- I labirinti vengono da `robot.js` con numeri oltre 9999, quindi non sono quelli di «Guida il robot». **Cambiare il generatore o `GRADI` in `robot.js` o `errori.js` cambia gli schemi numerati.**
+- Tre aiuti graduali (le correzioni vanno bene?, in quale zona guardare, quale istruzione e che tipo di errore); dopo il terzo si sblocca «Mostra la soluzione».
+
 ## Da fare
 
 - Provare con i ragazzi le misure dei gradi e il tracciamento con il dito.
 - Provare con i ragazzi lo spazio dei programmi in Impresa e Leggenda.
+- Provare con i ragazzi quanti errori mettere in ogni grado di «Trova gli errori».
