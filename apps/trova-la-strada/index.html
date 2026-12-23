@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Trova la strada – Labirinti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../shared/css/base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <p><a href="../../index.html">Labirinti</a></p>
+  <div class="testa">
+    <h1>Trova la strada</h1>
+    <p>Trascina il punto blu dall'entrata all'uscita.</p>
+  </div>
+
+  <div class="gioco">
+    <section class="scheda schema" aria-label="Schema">
+      <svg id="mappa" tabindex="0" role="application" aria-label="Labirinto. Usa le frecce per muoverti e la barra spaziatrice per segnare una casella."></svg>
+      <div id="voce" class="sr" aria-live="polite"></div>
+    </section>
+
+    <aside class="scheda pannello" aria-label="Comandi e messaggi">
+      <div class="coppia">
+        <button id="annulla">Annulla</button>
+        <button id="ricomincia">Ricomincia</button>
+      </div>
+      <button id="aiuto">Fornisci aiuto</button>
+      <div id="messaggio" role="status"></div>
+      <button id="nuovo">Cambia schema</button>
+      <button id="soluzione" class="link">Mostra la soluzione</button>
+      <hr>
+      <div>
+        <label for="grado">Grado di difficoltà</label>
+        <select id="grado">
+          <option value="passeggiata">Passeggiata</option>
+          <option value="sfida">Sfida</option>
+        </select>
+        <p class="nota" id="descrizione"></p>
+      </div>
+      <form id="modulo" novalidate>
+        <label for="numero">Numero dello schema</label>
+        <div class="riga">
+          <input id="numero" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="nota-numero">
+          <button>Apri</button>
+        </div>
+        <p class="nota" id="nota-numero">Stesso grado e stesso numero danno lo stesso labirinto a tutta la classe.</p>
+      </form>
+    </aside>
+  </div>
+
+  <details class="scheda" style="margin-top:1rem">
+    <summary>Come si gioca</summary>
+    <ul>
+      <li><strong>Tracciare:</strong> trascina il punto blu da una casella a quella accanto. Al computer puoi usare anche le frecce.</li>
+      <li><strong>Tornare indietro:</strong> ripassa sulla linea, che si accorcia. Puoi anche ripartire da un punto qualsiasi della tua strada.</li>
+      <li><strong>Segnare un bivio:</strong> tocca una casella per lasciare un segno, toccala di nuovo per toglierlo. Con la tastiera usa la barra spaziatrice.</li>
+      <li><strong>Aiuti:</strong> il primo dice se la strada fin qui può andare bene, il secondo mostra un bivio importante.</li>
+    </ul>
+  </details>
+
+  <footer>Lo schema in corso resta salvato solo in questo browser.</footer>
+</main>
+
+<script src="../../shared/js/labirinto.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

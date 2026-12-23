@@ -1,0 +1,17 @@
+/* Trova la strada – stili della sola app */
+.testa{margin-bottom:.9rem}
+.testa p{color:var(--text-soft);margin-top:.2rem}
+.gioco{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.schema{display:flex;flex-direction:column;align-items:center}
+#mappa{display:block;width:100%;max-width:max(300px,calc(100dvh - 210px));height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;border-radius:8px;outline-offset:4px}
+#mappa text{font:600 .34px system-ui,sans-serif;fill:var(--text-soft)}
+.pannello{display:flex;flex-direction:column;gap:.75rem;align-self:start}
+.coppia{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+label{font-weight:600;display:block;margin-bottom:.25rem}
+.riga{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
+.nota{font-size:.95rem;color:var(--text-soft);margin-top:.35rem}
+#messaggio{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:.7rem .85rem;min-height:5.6rem}
+#messaggio.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-text)}
+#messaggio.aiuto{background:var(--hint-soft);border-color:var(--hint-line);color:var(--hint-text)}
+@media(min-width:800px){.gioco{grid-template-columns:minmax(0,1fr) minmax(250px,320px)}}

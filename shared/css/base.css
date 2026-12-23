@@ -1,0 +1,35 @@
+/* Labirinti – stile comune a tutte le pagine: colori (temi chiaro e scuro), testo, schede, pulsanti.
+   Nelle app si usano solo le variabili, mai colori scritti a mano. */
+/* I nomi e i valori dei colori sono quelli dei temi chiaro e scuro di Logica Lab */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7fb,#12151c);--surface:light-dark(#fff,#1b1f2a);--surface-2:light-dark(#eef1f8,#252b3a);
+  --text:light-dark(#1f2430,#e8ebf3);--text-soft:light-dark(#4f576b,#aeb6c9);
+  --line:light-dark(#d9dde8,#343b4f);--control-line:light-dark(#7a8296,#8089a0);
+  --brand:light-dark(#3b5bdb,#7d98ff);--brand-soft:light-dark(#e7ecff,#1b2552);--brand-line:light-dark(#c5d0ff,#33449a);--on-brand:light-dark(#fff,#0b1230);
+  --ok-soft:light-dark(#e3f6e8,#15351f);--ok-line:light-dark(#b7e4c2,#2b6a3a);--ok-text:light-dark(#1e5e2b,#a6ecb8);
+  --hint:light-dark(#9a5b00,#f0b04a);--hint-soft:light-dark(#fff3dc,#3a2b0e);--hint-line:light-dark(#f3d9a4,#7a5a1c);--hint-text:light-dark(#7a4800,#ffd491)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font:1.05rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:1rem}
+h1{font-size:1.6rem;line-height:1.2;margin:0}
+h2{font-size:1.25rem;line-height:1.2;margin:0 0 .4rem}
+p{margin:0}
+a{color:var(--brand)}
+.scheda{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgb(31 36 48/.08);padding:1rem}
+button,select,input{font:inherit;font-size:1rem;color:var(--text);background:var(--surface);border:1px solid var(--control-line);border-radius:8px;min-height:44px;padding:.45rem .8rem;width:100%}
+button{cursor:pointer;font-weight:600}
+button:hover{background:var(--surface-2)}
+button[aria-disabled=true]{border-style:dashed;color:var(--text-soft);background:var(--surface-2)}
+button.primo{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+button.link{border:0;background:none;text-decoration:underline;color:var(--brand);font-weight:400}
+button.link[aria-disabled=true]{color:var(--text-soft);text-decoration:none}
+hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:.5rem}
+summary::before{content:"+";width:1rem;text-align:center}
+details[open] summary::before{content:"\2212"}
+details ul{margin:0;padding-left:1.4rem}
+details li{margin-bottom:.4rem}
+footer{color:var(--text-soft);font-size:.9rem;padding:1rem 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
