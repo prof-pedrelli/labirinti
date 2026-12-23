@@ -1,0 +1,229 @@
+/* FILE COPIATO DA LOGICA LAB (shared/css/themes.css) con tools/aggiorna-da-logica-lab.js: non modificarlo qui. */
+/* ==========================================================================
+   Logica Lab – themes.css
+   Temi, tavolozze e caratteri scelti dall'utente (Impostazioni → «Per tutte le app»).
+
+   Come funziona
+   - shared/js/settings.js scrive sull'elemento <html> quattro attributi:
+       data-tema   = chiaro | scuro | contrasto | carta
+       data-stati  = standard | daltonici      (colori di «giusto», «attenzione», «segnalato»)
+       data-font   = sistema | atkinson | dislessia
+       data-spazi  = normale | ampia           (interlinea e spaziatura delle lettere)
+   - Qui sotto ogni attributo ridefinisce SOLO le variabili (token). I componenti
+     (base.css e style.css delle app) usano soltanto le variabili: niente colori scritti a mano.
+   - I valori di ogni tema sono controllati da shared/css/contrasto.test.js
+     (`node shared/css/contrasto.test.js`): se cambi un colore, rilancia il test.
+
+   Significato dei token
+     --bg / --surface / --surface-2     sfondo pagina / schede / riquadri secondari
+     --text / --text-soft               testo principale / testo di supporto
+     --line                             filetti decorativi
+     --control-line                     bordo di pulsanti e campi (contrasto ≥ 3:1)
+     --brand*, --on-brand               colore della suite e testo scritto sopra di esso
+     --ok*  --hint*  --mark*            «giusto» / «attenzione, aiuto» / «segnalato»:
+                                          X = colore forte (anche per testo), X-soft = sfondo,
+                                          X-line = bordo, X-text = testo sopra X-soft
+     --focus                            anello di focus da tastiera
+     --r0 … --r7, --cell-line           colori delle 8 regioni degli schemi e linea sottile tra le celle
+                                          (le regioni si riconoscono anche da bordi spessi e lettera)
+   Il colore non è mai l'unico segnale: accanto c'è sempre un'icona o una parola.
+   ========================================================================== */
+
+/* ---------- Caratteri incorporati (nessun download da internet, funzionano offline) ---------- */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "OpenDyslexic";
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../fonts/opendyslexic-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "OpenDyslexic";
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url("../fonts/opendyslexic-latin-700-normal.woff2") format("woff2");
+}
+
+:root[data-font="atkinson"] {
+  --font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+:root[data-font="dislessia"] {
+  --font: "OpenDyslexic", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+/* OpenDyslexic è largo: un po' più di respiro tra le righe, senza chiedere altro all'utente */
+:root[data-font="dislessia"] body { line-height: calc(var(--lh, 1.5) + .1); }
+
+/* ---------- Spaziatura del testo ---------- */
+:root[data-spazi="ampia"] {
+  --lh: 1.8;
+  --ls: .04em;
+  --ws: .12em;
+}
+
+/* ==========================================================================
+   TEMI
+   ========================================================================== */
+
+/* ---- Chiaro (predefinito: i valori sono in base.css; qui solo per chiarezza e per i test) ---- */
+:root[data-tema="chiaro"] {
+  --bg: #f6f7fb;  --surface: #ffffff;  --surface-2: #eef1f8;
+  --text: #1f2430;  --text-soft: #4f576b;
+  --line: #d9dde8;  --control-line: #7a8296;
+  --brand: #3b5bdb;  --brand-dark: #2c46b0;  --brand-soft: #e7ecff;  --brand-line: #c5d0ff;  --on-brand: #ffffff;
+  --ok: #267a38;    --ok-soft: #e3f6e8;    --ok-line: #b7e4c2;    --ok-text: #1e5e2b;
+  --hint: #9a5b00;  --hint-soft: #fff3dc;  --hint-line: #f3d9a4;  --hint-text: #7a4800;
+  --mark: #c2255c;  --mark-soft: #ffe3ee;  --mark-line: #f0a9c4;  --mark-text: #8a1c45;
+  --focus: #3b5bdb;
+  --shadow: 0 2px 8px rgba(31, 36, 48, .08);
+  --overlay: rgba(31, 36, 48, .45);
+  /* regioni degli schemi (Star Battle) e linee sottili delle celle */
+  --cell-line: rgba(31, 36, 48, .25);
+  --r0: #ffd6d6;
+  --r1: #d6e8ff;
+  --r2: #d9f5d6;
+  --r3: #fff1c2;
+  --r4: #e8d9ff;
+  --r5: #ffe0c2;
+  --r6: #c9f2ef;
+  --r7: #f0d9e8;
+  color-scheme: light;
+}
+
+/* ---- Scuro: meno abbagliamento, utile con luce bassa o sensibilità alla luce ---- */
+:root[data-tema="scuro"] {
+  --bg: #12151c;  --surface: #1b1f2a;  --surface-2: #252b3a;
+  --text: #e8ebf3;  --text-soft: #aeb6c9;
+  --line: #343b4f;  --control-line: #8089a0;
+  --brand: #7d98ff;  --brand-dark: #b4c3ff;  --brand-soft: #1b2552;  --brand-line: #33449a;  --on-brand: #0b1230;
+  --ok: #6fd48a;    --ok-soft: #15351f;    --ok-line: #2b6a3a;    --ok-text: #a6ecb8;
+  --hint: #f0b04a;  --hint-soft: #3a2b0e;  --hint-line: #7a5a1c;  --hint-text: #ffd491;
+  --mark: #f08ab0;  --mark-soft: #3d1a2a;  --mark-line: #8a3b5c;  --mark-text: #ffc0d6;
+  --focus: #b4c3ff;
+  --shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  --overlay: rgba(0, 0, 0, .65);
+  /* regioni degli schemi (Star Battle) e linee sottili delle celle */
+  --cell-line: rgba(255, 255, 255, .25);
+  --r0: #5a2a2f;
+  --r1: #264a73;
+  --r2: #2f5a33;
+  --r3: #5e5224;
+  --r4: #4a3573;
+  --r5: #6a4426;
+  --r6: #1f5a57;
+  --r7: #623b57;
+  color-scheme: dark;
+}
+
+/* ---- Alto contrasto: nero e giallo, bordi più marcati, link sottolineati ---- */
+:root[data-tema="contrasto"] {
+  --bg: #000000;  --surface: #000000;  --surface-2: #14161c;
+  --text: #ffffff;  --text-soft: #e6e6e6;
+  --line: #9a9a9a;  --control-line: #ffffff;
+  --brand: #ffe14d;  --brand-dark: #fff3a6;  --brand-soft: #262000;  --brand-line: #ffe14d;  --on-brand: #000000;
+  --ok: #7dffa0;    --ok-soft: #00290e;    --ok-line: #7dffa0;    --ok-text: #7dffa0;
+  --hint: #ffc266;  --hint-soft: #2e1d00;  --hint-line: #ffc266;  --hint-text: #ffd699;
+  --mark: #ff9ec8;  --mark-soft: #330016;  --mark-line: #ff9ec8;  --mark-text: #ffc2dc;
+  --focus: #ffe14d;
+  --shadow: none;
+  --overlay: rgba(0, 0, 0, .8);
+  /* regioni degli schemi (Star Battle) e linee sottili delle celle */
+  --cell-line: rgba(255, 255, 255, .55);
+  --r0: #2b0a0a;
+  --r1: #0a1a33;
+  --r2: #0a2a0f;
+  --r3: #2e2705;
+  --r4: #1d0f33;
+  --r5: #331a05;
+  --r6: #052b29;
+  --r7: #2b0a22;
+  color-scheme: dark;
+}
+:root[data-tema="contrasto"] .card,
+:root[data-tema="contrasto"] .btn,
+:root[data-tema="contrasto"] .text-input,
+:root[data-tema="contrasto"] .feedback { border-width: 2px; }
+:root[data-tema="contrasto"] a { text-decoration: underline; text-underline-offset: .15em; }
+
+/* ---- Carta: fondo color crema, niente bianco puro né nero puro (meno affaticamento nella lettura lunga) ---- */
+:root[data-tema="carta"] {
+  --bg: #f3ead3;  --surface: #fbf6e9;  --surface-2: #efe6cf;
+  --text: #2a2419;  --text-soft: #574e3d;
+  --line: #dccfae;  --control-line: #7f7254;
+  --brand: #3550b8;  --brand-dark: #263b8f;  --brand-soft: #e0e4f1;  --brand-line: #b3bde0;  --on-brand: #fffdf5;
+  --ok: #2a6f3a;    --ok-soft: #dfedd8;    --ok-line: #b2d1a6;    --ok-text: #1d4f2a;
+  --hint: #8f5400;  --hint-soft: #f6e6c0;  --hint-line: #e2c987;  --hint-text: #6e4100;
+  --mark: #a8264f;  --mark-soft: #f6dbe0;  --mark-line: #d9a0b0;  --mark-text: #7c1a3a;
+  --focus: #3550b8;
+  --shadow: 0 2px 8px rgba(42, 36, 25, .10);
+  --overlay: rgba(42, 36, 25, .5);
+  /* regioni degli schemi (Star Battle) e linee sottili delle celle */
+  --cell-line: rgba(42, 36, 25, .3);
+  --r0: #f5d3cc;
+  --r1: #d0e0ee;
+  --r2: #d7ebcf;
+  --r3: #f3e5b3;
+  --r4: #e3d6ee;
+  --r5: #f3d9b8;
+  --r6: #c7e6df;
+  --r7: #ecd3df;
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   COLORE DELLA SESSIONE
+   Cornice, fascia e tessere usano --sess (colore), --sess-on (testo sopra) e --sess-soft (tinta tenue).
+   Il colore si sceglie nella sessione (session.js: color) e session-ui.js scrive data-sessione su <html>.
+   «Blu» è il predefinito e coincide con il colore della suite (--brand, vedi base.css).
+   Chiaro e carta usano i valori chiari; lo scuro quelli più luminosi; l'alto contrasto resta nero e giallo.
+   Ogni colore è controllato in ogni tema da contrasto.test.js.
+   ========================================================================== */
+:root[data-sessione="turchese"], .sess-sw[data-sessione="turchese"] { --sess: #0b7285; --sess-on: #ffffff; --sess-soft: #e3fafc; }
+:root[data-sessione="verde"], .sess-sw[data-sessione="verde"] { --sess: #267a37; --sess-on: #ffffff; --sess-soft: #ebfbee; }
+:root[data-sessione="viola"], .sess-sw[data-sessione="viola"] { --sess: #7048e8; --sess-on: #ffffff; --sess-soft: #f3f0ff; }
+:root[data-sessione="arancio"], .sess-sw[data-sessione="arancio"] { --sess: #b45309; --sess-on: #ffffff; --sess-soft: #fff4e6; }
+:root[data-sessione="ardesia"], .sess-sw[data-sessione="ardesia"] { --sess: #495057; --sess-on: #ffffff; --sess-soft: #f1f3f5; }
+:root[data-tema="scuro"][data-sessione="turchese"], :root[data-tema="scuro"] .sess-sw[data-sessione="turchese"], :root[data-tema="contrasto"] .sess-sw[data-sessione="turchese"] { --sess: #3bc9db; --sess-on: #10141f; --sess-soft: #0b3a42; }
+:root[data-tema="scuro"][data-sessione="verde"], :root[data-tema="scuro"] .sess-sw[data-sessione="verde"], :root[data-tema="contrasto"] .sess-sw[data-sessione="verde"] { --sess: #69db7c; --sess-on: #10141f; --sess-soft: #12351c; }
+:root[data-tema="scuro"][data-sessione="viola"], :root[data-tema="scuro"] .sess-sw[data-sessione="viola"], :root[data-tema="contrasto"] .sess-sw[data-sessione="viola"] { --sess: #b197fc; --sess-on: #10141f; --sess-soft: #2a1f5a; }
+:root[data-tema="scuro"][data-sessione="arancio"], :root[data-tema="scuro"] .sess-sw[data-sessione="arancio"], :root[data-tema="contrasto"] .sess-sw[data-sessione="arancio"] { --sess: #ffa94d; --sess-on: #10141f; --sess-soft: #43280a; }
+:root[data-tema="scuro"][data-sessione="ardesia"], :root[data-tema="scuro"] .sess-sw[data-sessione="ardesia"], :root[data-tema="contrasto"] .sess-sw[data-sessione="ardesia"] { --sess: #adb5bd; --sess-on: #10141f; --sess-soft: #2a2f36; }
+.sess-sw[data-sessione="blu"] { --sess: var(--brand); --sess-on: var(--on-brand); --sess-soft: var(--brand-soft); }
+:root[data-tema="contrasto"][data-sessione] { --sess: var(--brand); --sess-on: var(--on-brand); --sess-soft: var(--brand-soft); }
+
+/* ==========================================================================
+   COLORI DI STATO PER IL DALTONISMO
+   «Giusto» diventa blu (non più verde), «segnalato» diventa viola (non più rosa),
+   «attenzione» resta ambra. Sfondi e bordi sono ricavati dal colore forte.
+   Serve color-mix(): se il browser non lo conosce l'opzione non viene proposta.
+   ========================================================================== */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root[data-stati="daltonici"] {
+    --ok-soft:   color-mix(in srgb, var(--ok) 14%, var(--surface));
+    --ok-line:   color-mix(in srgb, var(--ok) 45%, var(--surface));
+    --mark-soft: color-mix(in srgb, var(--mark) 14%, var(--surface));
+    --mark-line: color-mix(in srgb, var(--mark) 45%, var(--surface));
+  }
+  /* chiaro e carta */
+  :root[data-stati="daltonici"][data-tema="chiaro"],
+  :root[data-stati="daltonici"][data-tema="carta"] {
+    --ok: #00659e;  --ok-text: #003f66;
+    --mark: #8f2b6a;  --mark-text: #5e1245;
+  }
+  /* scuro */
+  :root[data-stati="daltonici"][data-tema="scuro"] {
+    --ok: #6cc4f2;  --ok-text: #b7e3fa;
+    --mark: #e59ac9;  --mark-text: #f6cde5;
+  }
+  /* alto contrasto */
+  :root[data-stati="daltonici"][data-tema="contrasto"] {
+    --ok: #6cd0ff;  --ok-text: #6cd0ff;
+    --mark: #e0a0ff;  --mark-text: #efc8ff;
+  }
+}

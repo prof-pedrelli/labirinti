@@ -1,19 +1,33 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<title>Labirinti</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="shared/css/base.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Labirinti</title>
+  <link rel="stylesheet" href="shared/core/css/base.css">
+  <link rel="stylesheet" href="shared/core/css/themes.css">
+  <link rel="stylesheet" href="shared/core/css/home.css">
+  <script src="shared/core/js/settings.js"></script>
 </head>
-<body>
-<main>
-  <h1>Labirinti</h1>
-  <p>App per allenarsi a trovare, spiegare e costruire percorsi.</p>
-  <section class="scheda" style="margin-top:1rem;max-width:32rem">
-    <h2><a href="apps/trova-la-strada/index.html">Trova la strada</a></h2>
-    <p>Traccia il percorso dall'entrata all'uscita. Se sbagli ramo, torna indietro e provane un altro.</p>
-  </section>
-</main>
+<body data-root="./">
+  <main class="container stack">
+    <section>
+      <h1>Labirinti</h1>
+      <p>App per allenarsi a trovare, spiegare e costruire percorsi. Prenditi il tuo tempo: non ci sono voti né cronometri.</p>
+    </section>
+    <div class="stack" id="gruppi"></div>
+  </main>
+
+  <script src="shared/js/apps.js"></script>
+  <script src="shared/core/js/progress.js"></script>
+  <script src="shared/core/js/ui.js"></script>
+  <script src="shared/core/js/levels.js"></script>
+  <script src="shared/core/js/session.js"></script>
+  <script src="shared/core/js/certificate.js"></script>
+  <script src="shared/core/js/session-text.js"></script>
+  <script src="shared/core/js/session-sound.js"></script>
+  <script src="shared/core/js/session-ui.js"></script>
+  <script src="shared/core/js/header.js"></script>
+  <script src="shared/core/js/home.js"></script>
 </body>
 </html>

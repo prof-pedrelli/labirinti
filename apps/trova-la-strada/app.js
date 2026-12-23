@@ -1,15 +1,18 @@
-/* Trova la strada – interfaccia: disegno, tracciamento, segni, aiuti. La logica è in shared/js/labirinto.js */
+/* Trova la strada – interfaccia: disegno, tracciamento, segni, aiuti. La logica è in shared/js/labirinto.js.
+   Sessione, gradi suggeriti, tessere, zona dei pulsanti e Resoconto sono nel codice comune (shared/core): qui si chiamano solo
+   session.record(), progress.saveGame() e actions.solution(). */
 (function () {
 'use strict';
 
 const L = window.Labirinto, $ = id => document.getElementById(id), mappa = $('mappa');
-const CHIAVE = 'labirinti.trova-la-strada.v1';
-const DESCRIZIONE = {
-  passeggiata: 'Labirinto 6 × 6: pochi bivi e vicoli ciechi corti.',
-  sfida: 'Labirinto 9 × 9: più bivi e vicoli ciechi più lunghi.',
-  impresa: 'Labirinto 10 × 10 con più strade: una sola passa dalla tappa.',
-  leggenda: 'Labirinto 12 × 12 con molte strade e tre tappe da toccare. Per ora è aperta a tutti; il patto arriverà con le sessioni.'
-};
+const LL = window.LogicaLab, APP_ID = document.body.dataset.app;
+const APP = LL.apps.filter(a => a.id === APP_ID)[0];
+const fb = $('feedback'), vuoto = $('side-empty');
+
+/* mosse = stati precedenti, per «Annulla»; passoAiuto = quanti aiuti (0-3) da quando si è fatta l'ultima mossa;
+   aiutato = almeno un aiuto in questo schema; registrato = già contato nella sessione */
+let lab, percorso, segni, provate, mosse, finito, svelato, passoAiuto, aiutato, registrato, faro, meta, cambio;
+
 function invito() {
   const t = lab.tappe.length;
   if (!t) return 'Sbagliare strada fa parte del gioco: torna indietro e prova un altro ramo.';
@@ -17,45 +20,79 @@ function invito() {
     ' prima di uscire. La strada non può ripassare sulla stessa casella.';
 }
 
-let lab, percorso, segni, provate, passi, finito, svelato, aiuti, faro, cambio, messaggio;
-
 /* ---------- Schema e salvataggio ---------- */
 function apri(grado, numero, salvato) {
   lab = L.crea(grado, numero);
-  percorso = [lab.entrata]; segni = new Set(); provate = new Set(); passi = [];
-  finito = svelato = false; aiuti = 0; faro = cambio = null;
+  percorso = [lab.entrata]; segni = new Set(); provate = new Set(); mosse = [];
+  finito = svelato = aiutato = registrato = false; passoAiuto = 0; faro = meta = cambio = null;
   if (salvato) {
-    percorso = salvato.percorso; segni = new Set(salvato.segni); provate = new Set(salvato.provate);
-    svelato = salvato.svelato; finito = svelato || L.completa(lab, percorso);
+    percorso = salvato.percorso; segni = new Set(salvato.segni); provate = new Set(salvato.provate); mosse = salvato.history;
+    svelato = !!salvato.svelato; aiutato = !!salvato.helped; registrato = !!salvato.recorded; passoAiuto = salvato.hintStep || 0;
+    finito = !!salvato.finished;
   }
-  $('grado').value = grado; $('numero').value = numero; $('descrizione').textContent = DESCRIZIONE[grado];
-  if (finito) fine(); else di(invito());
+  $('level').value = grado; $('numero').value = numero;
+  vuoto.textContent = invito();
+  if (finito) fine(); else zitto();
   disegna();
 }
+/* Ricomincia lo stesso schema. Se era già stato contato nella sessione non si conta due volte. */
+function ricomincia() {
+  const r = registrato;
+  apri(lab.grado, lab.numero);
+  registrato = r;
+  salva();
+}
+/* I nomi history, finished, hintStep, helped e recorded sono quelli che il codice comune si aspetta (actions-zone.js). */
 function salva() {
-  try {
-    localStorage.setItem(CHIAVE, JSON.stringify({ grado: lab.grado, numero: lab.numero, percorso, segni: [...segni], provate: [...provate], svelato }));
-  } catch (e) { /* navigazione privata: si gioca lo stesso */ }
+  LL.progress.saveGame(APP_ID, {
+    level: lab.grado, numero: lab.numero, percorso, segni: [...segni], provate: [...provate], svelato,
+    history: mosse, finished: finito, hintStep: passoAiuto, helped: aiutato, recorded: registrato
+  });
 }
 function leggi() {
   try {
-    const s = JSON.parse(localStorage.getItem(CHIAVE));
-    if (!s || !L.GRADI[s.grado] || !numeroValido(s.numero)) return null;
-    const l = L.crea(s.grado, s.numero);
-    const buono = s.percorso[0] === l.entrata && s.percorso.every((c, i) => !i || l.aperte[s.percorso[i - 1]].includes(c)) && new Set(s.percorso).size === s.percorso.length;
-    return buono && Array.isArray(s.segni) && Array.isArray(s.provate) ? s : null;
+    const s = LL.progress.loadGame(APP_ID);
+    if (!s || !L.GRADI[s.level] || !numeroValido(s.numero)) return null;
+    const l = L.crea(s.level, s.numero);
+    const buono = s.percorso[0] === l.entrata && s.percorso.every((c, i) => !i || l.aperte[s.percorso[i - 1]].includes(c)) &&
+      new Set(s.percorso).size === s.percorso.length;
+    return buono && [s.segni, s.provate, s.history].every(Array.isArray) ? s : null;
   } catch (e) { return null; }
+}
+/* Lo schema è concluso: si conta nella sessione, una volta sola. */
+function concludi(risolto) {
+  finito = true; faro = meta = null;
+  if (!registrato) {
+    registrato = true;
+    LL.progress.record(APP_ID, risolto);
+    LL.session.record({ app: APP_ID, appTitle: APP.title, level: L.GRADI[lab.grado].nome, solved: risolto, helped: aiutato });
+  }
+  fine();
 }
 function numeroValido(n) { return Number.isInteger(n) && n >= 1 && n <= L.MAX_NUMERO; }
 function aCaso() { return 1 + Math.floor(Math.random() * L.MAX_NUMERO); }
 
 /* ---------- Messaggi ---------- */
-function di(testo, tipo) { $('messaggio').textContent = messaggio = testo; $('messaggio').className = tipo || ''; }
-function fine() {
-  if (svelato) di('La linea tratteggiata è la strada giusta. Confrontala con la tua: dove si separano?', 'aiuto');
-  else if ([...provate].every(c => lab.soluzione.includes(c))) di('Hai trovato la strada! Prova a raccontare a un compagno come hai scelto ai bivi.', 'ok');
-  else di('Hai trovato la strada! Se vuoi, tocca il bivio in cui hai cambiato idea: i puntini mostrano i rami che hai provato.', 'ok');
+/* Durante il gesto i messaggi aspettano: sul telefono la pagina scorre per mostrarli e sposterebbe lo schema sotto il dito. */
+let gesto = null, inAttesa = null;
+function di(tipo, html) {
+  if (gesto) { inAttesa = () => di(tipo, html); return; }
+  fb.className = 'feedback feedback--' + tipo; fb.innerHTML = html; fb.hidden = false; vuoto.hidden = true;
 }
+function zitto() {
+  if (gesto) { inAttesa = zitto; return; }
+  if (!fb.hidden) { fb.hidden = true; fb.innerHTML = ''; }
+  vuoto.hidden = false;
+}
+function fine() {
+  if (svelato) { di('info feedback--fine', '<strong>Ecco la soluzione</strong>: è la linea tratteggiata. Confrontala con la tua strada: dove si separano?'); return; }
+  const diretta = [...provate].every(c => lab.soluzione.includes(c));
+  di('ok', '<strong>Hai trovato la strada!</strong> <span id="riflessione">' + (diretta
+    ? 'Se ti va, racconta a un compagno come hai scelto ai bivi.'
+    : 'Se ti va, tocca il bivio in cui hai cambiato idea: i puntini mostrano i rami che hai provato.') + '</span>');
+}
+/* Cambia solo la frase, senza togliere l'invito a cambiare grado o il Traguardo che il codice comune aggiunge sotto. */
+function rifletti(testo) { const r = $('riflessione'); if (r) r.textContent = testo; }
 function nome(c) { return 'riga ' + (Math.floor(c / lab.n) + 1) + ', colonna ' + (c % lab.n + 1); }
 function racconta() {
   const c = percorso.at(-1), n = lab.n, d = lab.aperte[c].map(x => x === c - n ? 'su' : x === c + n ? 'giù' : x === c + 1 ? 'destra' : 'sinistra');
@@ -80,6 +117,7 @@ function disegna() {
   let s = `<rect width="${n}" height="${n}" fill="var(--surface)"/>`;
   s += `<rect x="${u}" y="${n - 1}" width="1" height="1" fill="var(--ok-soft)"/>`;
   if (faro !== null) s += `<circle cx="${x(faro)}" cy="${y(faro)}" r=".44" fill="var(--hint-soft)" stroke="var(--hint)" stroke-width=".06" stroke-dasharray=".14 .1"/>`;
+  if (meta !== null) s += `<rect x="${x(meta) - .4}" y="${y(meta) - .4}" width=".8" height=".8" rx=".15" fill="var(--hint-soft)" stroke="var(--hint)" stroke-width=".06"/>`;
   if (finito) provate.forEach(c => { if (!inStrada.has(c)) s += `<circle cx="${x(c)}" cy="${y(c)}" r=".09" fill="var(--brand)" opacity=".55"/>`; });
   s += `<path d="${linea(percorso)}" fill="none" stroke="var(--brand)" stroke-width=".3" stroke-linecap="round" stroke-linejoin="round"/>`;
   if (svelato) s += `<path d="${linea(lab.soluzione)}" fill="none" stroke="var(--hint)" stroke-width=".1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray=".18 .2"/>`;
@@ -96,31 +134,28 @@ function disegna() {
   s += freccia(e, -.12 - .34 * q) + testo(e, -.17 * q, 'Entrata') + freccia(u, n + .14) + testo(u, n + .08 + .34 * q, 'Uscita');
   mappa.setAttribute('viewBox', `-.15 ${-.2 - .4 * q} ${n + .3} ${n + .4 + .8 * q}`);
   mappa.innerHTML = s;
-  stato('annulla', !finito && passi.length); stato('aiuto', !finito && aiuti < 2);
-  stato('soluzione', !finito); stato('ricomincia', percorso.length > 1 || segni.size || finito);
-  $('nuovo').classList.toggle('primo', finito);
+  mappa.setAttribute('data-finito', finito);
   salva();
 }
-function stato(id, attivo) { $(id).setAttribute('aria-disabled', !attivo); }
-
 /* ---------- Mosse ---------- */
-function ricorda() { passi.push({ percorso: percorso.slice(), segni: [...segni] }); if (passi.length > 200) passi.shift(); }
+function ricorda() { mosse.push({ percorso: percorso.slice(), segni: [...segni] }); if (mosse.length > 60) mosse.shift(); }
 /* Un passo verso la casella c: allunga la linea, oppure la accorcia se si ripassa. */
 function passo(c) {
   const testa = percorso.at(-1);
   if (finito || c === testa || !lab.aperte[testa].includes(c)) return false;
   if (percorso.at(-2) === c) percorso.pop();
   else if (testa === lab.uscita) return false;
-  else if (percorso.includes(c)) { di('Di lì sei già passato: la strada non può ripassare sulla stessa casella. Per cambiare, torna indietro.'); return false; }
+  else if (percorso.includes(c)) { di('hint', 'Di lì sei già passato: la strada non può ripassare sulla stessa casella. Per cambiare, torna indietro.'); return false; }
   else percorso.push(c);
   provate.add(c);
   if (c === faro) faro = null;
-  aiuti = 0;
-  if (L.completa(lab, percorso)) { finito = true; faro = null; fine(); }
+  if (c === meta) meta = null;
+  passoAiuto = 0;
+  if (L.completa(lab, percorso)) concludi(true);
   else if (c === lab.uscita) {
     const m = L.mancano(lab, percorso).length;
-    di('Sei all\'uscita, ma ' + (m === 1 ? 'manca una tappa' : 'mancano ' + m + ' tappe') + '. Torna indietro e cerca una strada che passi anche di lì.');
-  } else if (messaggio !== invito()) di(invito());
+    di('hint', 'Sei all\'uscita, ma ' + (m === 1 ? 'manca una tappa' : 'mancano ' + m + ' tappe') + '. Torna indietro e cerca una strada che passi anche di lì.');
+  } else zitto();
   return true;
 }
 /* Il dito può tagliare un angolo: se la casella è in diagonale si passa da quella in mezzo. */
@@ -133,14 +168,13 @@ function verso(c) {
 function segna(c) {
   if (finito) {
     if (svelato) return;
-    if (!L.bivio(lab, c)) { di('Quella casella non è un bivio: un bivio ha almeno tre direzioni aperte.', 'ok'); return; }
-    cambio = c; di('Hai scelto il bivio in ' + nome(c) + '. Che cosa ti ha fatto cambiare idea? Puoi raccontarlo a un compagno o in classe.', 'ok');
+    if (!L.bivio(lab, c)) { rifletti('Quella casella non è un bivio: un bivio ha almeno tre direzioni aperte.'); return; }
+    cambio = c; rifletti('Hai scelto il bivio in ' + nome(c) + '. Che cosa ti ha fatto cambiare idea? Puoi raccontarlo a un compagno o in classe.');
   } else { ricorda(); if (!segni.delete(c)) segni.add(c); }
   disegna();
 }
 
 /* ---------- Dito e mouse ---------- */
-let gesto = null;
 function punto(ev) {
   const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(mappa.getScreenCTM().inverse());
   return { x: p.x, y: p.y };
@@ -160,7 +194,7 @@ mappa.addEventListener('pointermove', ev => {
     if (c === gesto.da) return;
     gesto.mosso = true;
     if (finito) return;
-    if (!gesto.attivo) { di('Per tracciare, parti dal punto blu o da un punto della tua strada.'); return; }
+    if (!gesto.attivo) { di('info', 'Per tracciare, parti dal punto blu o da un punto della tua strada.'); return; }
     ricorda();
     percorso.length = percorso.indexOf(gesto.da) + 1;
   }
@@ -177,10 +211,13 @@ mappa.addEventListener('pointermove', ev => {
 mappa.addEventListener('pointerup', () => {
   if (!gesto) return;
   const g = gesto; gesto = null;
+  if (inAttesa) { const f = inAttesa; inAttesa = null; f(); }
+  const prima = mosse.at(-1);
+  if (g.mosso && g.attivo && prima && prima.percorso.join() === percorso.join() && prima.segni.join() === [...segni].join()) { mosse.pop(); salva(); }   // gesto senza effetto
   if (!g.mosso) segna(g.da);
   else if (g.tracciato) racconta();
 });
-mappa.addEventListener('pointercancel', () => { gesto = null; });
+mappa.addEventListener('pointercancel', () => { gesto = null; if (inAttesa) { const f = inAttesa; inAttesa = null; f(); } });
 
 /* ---------- Tastiera ---------- */
 mappa.addEventListener('keydown', ev => {
@@ -193,38 +230,67 @@ mappa.addEventListener('keydown', ev => {
   ricorda(); passo(testa + d); disegna(); racconta();
 });
 
-/* ---------- Pulsanti ---------- */
-function premi(id, azione, perche) {
-  $(id).addEventListener('click', () => {
-    if ($(id).getAttribute('aria-disabled') !== 'true') { azione(); disegna(); return; }
-    di(finito ? 'Lo schema è concluso. Puoi ricominciarlo o premere «Cambia schema».' : perche);
-  });
+/* ---------- Pulsanti ----------
+   Quando un pulsante non si può usare lo decide e lo spiega actions-zone.js: il clic non arriva qui. */
+function annulla() {
+  const m = mosse.pop();
+  if (!m || finito) return;
+  percorso = m.percorso; segni = new Set(m.segni); passoAiuto = 0; faro = meta = null;
+  zitto(); disegna();
 }
-premi('annulla', () => { const p = passi.pop(); percorso = p.percorso; segni = new Set(p.segni); aiuti = 0; }, 'Non c\'è niente da annullare: la strada parte da qui.');
-premi('ricomincia', () => apri(lab.grado, lab.numero), 'Sei già all\'inizio.');
-premi('aiuto', () => {
-  const bene = L.vaBene(lab, percorso);
-  if (++aiuti === 1) {
-    const tappe = lab.tappe.length ? (lab.tappe.length === 1 ? ' passando dalla tappa' : ' passando da tutte le tappe') : '';
-    di(bene ? 'Fin qui va bene: da dove sei puoi arrivare all\'uscita' + tappe + ' senza tornare indietro.'
-            : 'Da qui non si arriva all\'uscita' + tappe + ': bisogna tornare indietro a un bivio. Quale? Se premi ancora, te lo mostro.', 'aiuto');
-    return;
+/* Tre aiuti, ognuno più esplicito del precedente. */
+function aiuto() {
+  if (finito) return;
+  const bene = L.vaBene(lab, percorso), d = L.direzione(lab, percorso), t = lab.tappe.length;
+  const tappe = !t ? '' : t === 1 ? ' passando dalla tappa' : ' passando da tutte le tappe';
+  aiutato = true; passoAiuto = Math.min(passoAiuto + 1, 3);
+  let testo;
+  if (passoAiuto === 1) {
+    testo = bene ? 'fin qui va bene: da dove sei puoi arrivare all\'uscita' + tappe + ' senza tornare indietro.'
+                 : 'da qui non si arriva all\'uscita' + tappe + ': bisogna tornare indietro a un bivio. Quale?';
+  } else if (passoAiuto === 2) {
+    faro = d.bivio;
+    testo = faro === null ? 'non ci sono altri bivi importanti: segui il corridoio.'
+      : bene ? 'il cerchio tratteggiato è il prossimo bivio importante. Da che parte andresti?'
+             : 'il cerchio tratteggiato è il bivio a cui tornare. Quale ramo non hai ancora provato?';
+  } else {
+    faro = d.bivio; meta = d.casella;
+    testo = faro === null ? 'la prossima casella è quella colorata.' : 'dal bivio cerchiato, vai verso la casella colorata.';
   }
-  faro = L.prossimoBivio(lab, percorso);
-  di(faro === null ? 'Non ci sono altri bivi importanti: segui il corridoio.'
-    : bene ? 'Il cerchio tratteggiato è il prossimo bivio importante. Da che parte andresti?'
-           : 'Il cerchio tratteggiato è il bivio a cui tornare. Quale ramo non hai ancora provato?', 'aiuto');
-}, 'Ora tocca a te: fai una mossa, poi puoi chiedere un altro aiuto.');
-premi('soluzione', () => { svelato = finito = true; faro = null; fine(); });
-$('nuovo').addEventListener('click', () => { apri(lab.grado, aCaso()); });
-$('grado').addEventListener('change', () => { apri($('grado').value, aCaso()); });
+  di('info', 'Aiuto ' + passoAiuto + ': ' + testo + (passoAiuto < 3 ? ' Se ti serve di più, premi di nuovo «Fornisci aiuto».' : ''));
+  disegna();
+}
+function chiediSoluzione() {
+  if (finito) return;
+  const box = document.createElement('div');
+  box.className = 'stack';
+  box.innerHTML = '<p>Vuoi vedere la soluzione? Questo schema finisce qui e non conta come risolto. Con «Ricomincia» potrai riprovarlo; se preferisci, continua a provare.</p>' +
+    '<div class="row"><button type="button" class="btn btn--primary">Continuo a provare</button><button type="button" class="btn">Sì, mostra la soluzione</button></div>';
+  const d = LL.ui.dialog('Mostra la soluzione', box), [no, si] = box.querySelectorAll('button');
+  no.addEventListener('click', () => d.close());
+  si.addEventListener('click', () => { d.close(); svelato = aiutato = true; LL.actions.solution(true); concludi(false); disegna(); });
+}
+
+$('btn-undo').addEventListener('click', annulla);
+$('btn-restart').addEventListener('click', ricomincia);
+$('btn-hint').addEventListener('click', aiuto);
+$('btn-reveal').addEventListener('click', chiediSoluzione);
+$('btn-new').addEventListener('click', () => apri(lab.grado, aCaso()));
 $('modulo').addEventListener('submit', ev => {
   ev.preventDefault();
   const n = Number($('numero').value.trim());
   if (numeroValido(n)) apri(lab.grado, n);
-  else di('Scrivi un numero intero da 1 a ' + L.MAX_NUMERO + '.');
+  else di('info', 'Scrivi un numero intero da 1 a ' + L.MAX_NUMERO + '.');
 });
 
-const s = leggi();
-if (s) apri(s.grado, s.numero, s); else apri('passeggiata', aCaso());
+/* ---------- Avvio ---------- */
+$('level').innerHTML = Object.keys(L.GRADI).map(g => `<option value="${g}">${L.GRADI[g].nome}</option>`).join('');
+$('level').addEventListener('change', () => apri($('level').value, aCaso()));
+function riga() { LL.sessionUI.renderLine($('progress')); }
+LL.session.mountPanel($('pane-ses'));
+document.addEventListener('logicalab:session', riga);
+riga();
+
+const salvato = leggi();
+if (salvato) apri(salvato.level, salvato.numero, salvato); else apri('passeggiata', aCaso());
 })();

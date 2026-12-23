@@ -188,5 +188,11 @@
     return l.soluzione[i - 1];
   }
 
-  return { GRADI, MAX_NUMERO, crea, misura, strada, tutteLeStrade, bivio, mancano, completa, vaBene, prossimoBivio };
+  /* Il bivio importante (null = nessuno) e la casella giusta da prendere dopo. */
+  function direzione(l, percorso) {
+    const b = prossimoBivio(l, percorso), da = b === null ? percorso[percorso.length - 1] : b;
+    return { bivio: b, casella: l.soluzione[l.soluzione.indexOf(da) + 1] };
+  }
+
+  return { GRADI, MAX_NUMERO, crea, misura, strada, tutteLeStrade, bivio, mancano, completa, vaBene, prossimoBivio, direzione };
 });

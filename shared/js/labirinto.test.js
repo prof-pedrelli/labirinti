@@ -18,7 +18,7 @@ for (const g of Object.keys(L.GRADI).filter(x => !L.GRADI[x].tappe)) {
     const b = l.soluzione.findIndex((c, i) => l.aperte[c].some(x => x !== l.soluzione[i - 1] && x !== l.soluzione[i + 1]));
     const ramo = l.aperte[l.soluzione[b]].find(x => !l.soluzione.includes(x));
     const sbagliata = l.soluzione.slice(0, b + 1).concat(ramo);
-    ok(!L.vaBene(l, sbagliata) && L.prossimoBivio(l, sbagliata) === l.soluzione[b], nome + ': riconosce il ramo sbagliato e il bivio a cui tornare');
+    ok(!L.vaBene(l, sbagliata) && L.prossimoBivio(l, sbagliata) === l.soluzione[b] && L.direzione(l, sbagliata).casella === l.soluzione[b + 1], nome + ': riconosce il ramo sbagliato e il bivio a cui tornare');
     diversi.add(JSON.stringify([l.aperte, l.entrata, l.uscita]));
   }
   ok(JSON.stringify(L.crea(g, 42)) === JSON.stringify(L.crea(g, 42)), g + ': stesso numero, stesso schema');
