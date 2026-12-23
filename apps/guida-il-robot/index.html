@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guida il robot – Labirinti</title>
+  <link rel="stylesheet" href="../../shared/core/css/base.css">
+  <link rel="stylesheet" href="../../shared/core/css/themes.css">
+  <script src="../../shared/core/js/settings.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-root="../../" data-app="guida-il-robot">
+  <main class="container stack">
+
+    <h1>Guida il robot</h1>
+
+    <section class="play-layout play-layout--3">
+
+      <details class="card rules-panel" id="rules-details" open>
+        <summary><h2>Come funziona l'allenamento</h2></summary>
+        <ul>
+          <li><strong>Obiettivo:</strong> scrivi un programma che porti il robot alla casella verde, l'uscita. Tocca le istruzioni nell'ordine giusto, poi premi «Avvia».</li>
+          <li><strong>Avanti:</strong> il robot va avanti di una casella, dalla parte verso cui è girato.</li>
+          <li><strong>Gira a sinistra, gira a destra:</strong> il robot si gira restando sul posto. Conta la sua sinistra, non la tua: se serve, immagina di essere al suo posto.</li>
+          <li><strong>Ripeti</strong> (da Sfida in su): il robot esegue più volte le istruzioni che ci metti dentro. Quando il gruppo è completo, premi «Chiudi gruppo».</li>
+          <li><strong>Correggere:</strong> tocca un'istruzione del programma per scrivere subito dopo, oppure per toglierla. «Un passo» esegue un'istruzione alla volta.</li>
+          <li><strong>Batteria:</strong> in Leggenda il robot deve prenderla prima di uscire.</li>
+          <li>Se il robot si ferma, non hai perso niente: è il modo per scoprire che cosa cambiare. Puoi chiedere un aiuto quando vuoi.</li>
+        </ul>
+      </details>
+
+      <div class="game-col stack">
+        <div id="board-wrap" class="board-wrap">
+          <svg id="mappa" tabindex="0" role="application" aria-describedby="voce"></svg>
+        </div>
+        <p id="stato" class="stato" role="status" aria-live="polite"></p>
+        <div id="voce" class="solo-voce"></div>
+        <div id="tavolozza" class="tavolozza" role="group" aria-label="Istruzioni da aggiungere"></div>
+        <div class="esegui" role="group" aria-label="Eseguire il programma">
+          <button id="btn-run" class="btn btn--primary"></button>
+          <button id="btn-step" class="btn">Un passo</button>
+          <button id="btn-del" class="btn">Togli</button>
+        </div>
+        <div>
+          <div class="programma__testa"><h2 id="titolo-programma">Il tuo programma</h2><span id="spazio"></span></div>
+          <div id="programma" class="programma" role="group" aria-labelledby="titolo-programma"></div>
+        </div>
+        <div id="riquadro-soluzione" hidden>
+          <div class="programma__testa"><h2 id="titolo-soluzione">Una soluzione</h2></div>
+          <div id="soluzione" class="programma" role="group" aria-labelledby="titolo-soluzione"></div>
+        </div>
+        <div class="topbar">
+          <label for="level">Grado di difficoltà:</label>
+          <select id="level" class="btn"></select>
+        </div>
+        <form id="modulo" class="numero" novalidate>
+          <label for="numero">Numero dello schema:</label>
+          <input id="numero" class="text-input" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="nota-numero">
+          <button class="btn">Apri</button>
+          <p id="nota-numero">Stesso grado e stesso numero danno lo stesso labirinto a tutta la classe.</p>
+        </form>
+      </div>
+
+      <aside class="card side-panel stack" aria-label="Azioni, messaggi e sessione">
+        <div class="zone zone-op stack" role="group" aria-label="Comandi">
+          <div class="btn-row btn-row--2">
+            <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
+            <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Fornisci aiuto</button>
+          </div>
+        </div>
+        <div class="zone zone-exit stack" role="group" aria-label="Uscita dallo schema">
+          <div class="btn-row">
+            <button id="btn-reveal" class="btn">Mostra la soluzione</button>
+          </div>
+          <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Cambia schema</button>
+        </div>
+        <div id="pane-msg" class="stack">
+          <p id="side-empty" class="side-empty"></p>
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+        <details class="ses-details">
+          <summary><span id="progress" class="progress-note"></span></summary>
+          <div id="pane-ses"></div>
+        </details>
+      </aside>
+
+    </section>
+
+  </main>
+
+  <script src="../../shared/js/apps.js"></script>
+  <script src="../../shared/core/js/ui.js"></script>
+  <script src="../../shared/core/js/progress.js"></script>
+  <script src="../../shared/core/js/levels.js"></script>
+  <script src="../../shared/core/js/messages.js"></script>
+  <script src="../../shared/core/js/session.js"></script>
+  <script src="../../shared/core/js/certificate.js"></script>
+  <script src="../../shared/core/js/session-text.js"></script>
+  <script src="../../shared/core/js/session-sound.js"></script>
+  <script src="../../shared/core/js/session-ui.js"></script>
+  <script src="../../shared/core/js/header.js"></script>
+  <script src="../../shared/core/js/layout.js"></script>
+  <script src="../../shared/core/js/level-hints.js"></script>
+  <script src="../../shared/core/js/grade-info.js"></script>
+  <script src="../../shared/core/js/actions-zone.js"></script>
+  <script src="../../shared/core/js/tiles-core.js"></script>
+  <script src="../../shared/core/js/tiles.js"></script>
+  <script src="../../shared/js/labirinto.js"></script>
+  <script src="../../shared/js/robot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

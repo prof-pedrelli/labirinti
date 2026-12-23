@@ -1,4 +1,5 @@
 /* Labirinti – motore di «Trova la strada»: genera gli schemi e risponde alle domande sul percorso.
+   «Guida il robot» (robot.js) ne riusa i numeri casuali ripetibili e lo scavo.
    Solo logica, nessuna interfaccia: funziona nel browser (window.Labirinto) e in Node (require).
    Una cella è un numero: riga * n + colonna. */
 (function (root, factory) {
@@ -41,11 +42,12 @@
     return v;
   }
 
-  /* Scava un labirinto in cui tra due caselle esiste una sola strada. */
-  function scava(n, rnd) {
+  /* Scava un labirinto in cui tra due caselle esiste una sola strada.
+     Con `via` (caselle in fila, facoltativa) quella strada c'è di sicuro e il resto le cresce intorno. */
+  function scava(n, rnd, via) {
     const aperte = Array.from({ length: n * n }, () => []);
-    const viste = new Set(), pila = [Math.floor(rnd() * n * n)];
-    viste.add(pila[0]);
+    const pila = via ? via.slice() : [Math.floor(rnd() * n * n)], viste = new Set(pila);
+    if (via) via.forEach((c, i) => { if (i) { aperte[c].push(via[i - 1]); aperte[via[i - 1]].push(c); } });
     while (pila.length) {
       // di solito si continua dall'ultima casella; ogni tanto da una a caso, così nascono più rami
       const i = rnd() < 0.8 ? pila.length - 1 : Math.floor(rnd() * pila.length);
@@ -194,5 +196,5 @@
     return { bivio: b, casella: l.soluzione[l.soluzione.indexOf(da) + 1] };
   }
 
-  return { GRADI, MAX_NUMERO, crea, misura, strada, tutteLeStrade, bivio, mancano, completa, vaBene, prossimoBivio, direzione };
+  return { GRADI, MAX_NUMERO, casuale, vicine, scava, crea, misura, strada, tutteLeStrade, bivio, mancano, completa, vaBene, prossimoBivio, direzione };
 });
