@@ -64,6 +64,34 @@ LogicaLab.apps = [
     },
     path: 'apps/guida-il-robot/index.html',
     status: 'ready'
+  },
+  {
+    id: 'trova-gli-errori',
+    gruppo: 'spiegare',
+    livello: 2,
+    title: 'Trova gli errori',
+    description: 'Il programma del robot è già scritto, ma qualcosa non va. Leggilo, provalo e correggilo.',
+    icon: '🔎',
+    fasce: {
+      base: {
+        livello: 'passeggiata', significato: 'Labirinto 5 × 5, un errore',
+        dettagli: ['Una sola istruzione è sbagliata: trovala e cambiala.', 'Puoi guardare il robot un passo alla volta quante volte vuoi.']
+      },
+      intermedio: {
+        livello: 'sfida', significato: 'Labirinto 6 × 6, due errori',
+        dettagli: ['Un\'istruzione può essere sbagliata, mancare o essere di troppo.', 'Il secondo errore spesso si vede solo dopo avere corretto il primo.']
+      },
+      avanzato: {
+        livello: 'impresa', significato: 'Labirinto 7 × 7, due errori e «Ripeti»',
+        dettagli: ['Il programma usa «Ripeti»: un errore dentro il gruppo torna a ogni ripetizione.', 'Può essere sbagliato anche il numero di volte.']
+      },
+      maestro: {
+        livello: 'leggenda', significato: 'Labirinto 8 × 8, tre errori e una batteria',
+        dettagli: ['Prima di uscire il robot deve prendere la batteria, che sta fuori strada.', 'Il programma è lungo, con più gruppi, e i tre errori sono di tipo diverso.', 'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.']
+      }
+    },
+    path: 'apps/trova-gli-errori/index.html',
+    status: 'ready'
   }
 ];
 
