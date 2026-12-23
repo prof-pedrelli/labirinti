@@ -34,6 +34,12 @@ Una nuova app segue le convenzioni di pagina di Logica Lab (`data-app`, `#level`
 
 Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js` e `node shared/js/robot.test.js`.
 
+## Pubblicazione
+
+GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a branch», ramo `main`, cartella `/ (root)`. Il sito si aggiorna da solo a ogni modifica di `main`. Il file vuoto `.nojekyll` fa pubblicare la cartella così com'è.
+
+Con un account GitHub gratuito il repository deve essere pubblico. Indirizzo previsto: https://prof-pedrelli.github.io/labirinti/
+
 ## Trova la strada
 
 - Ogni schema nasce da grado e numero (1–9999): gli stessi valori danno lo stesso labirinto su ogni dispositivo. **Cambiare il generatore o le soglie in `GRADI` cambia tutti gli schemi numerati.**
@@ -54,6 +60,6 @@ Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/l
 
 ## Da fare
 
-- Pubblicare il sito.
+- Attivare GitHub Pages (vedi «Pubblicazione»).
 - Provare con i ragazzi le misure dei gradi e il tracciamento con il dito.
 - Provare con i ragazzi lo spazio dei programmi in Impresa e Leggenda.
