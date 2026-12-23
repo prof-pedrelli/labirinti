@@ -38,7 +38,7 @@ Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/l
 
 GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a branch», ramo `main`, cartella `/ (root)`. Il sito si aggiorna da solo a ogni modifica di `main`. Il file vuoto `.nojekyll` fa pubblicare la cartella così com'è.
 
-Con un account GitHub gratuito il repository deve essere pubblico. Indirizzo previsto: https://prof-pedrelli.github.io/labirinti/
+**Sito:** https://prof-pedrelli.github.io/labirinti/ (con un account GitHub gratuito il repository deve restare pubblico).
 
 ## Trova la strada
 
@@ -60,6 +60,5 @@ Con un account GitHub gratuito il repository deve essere pubblico. Indirizzo pre
 
 ## Da fare
 
-- Attivare GitHub Pages (vedi «Pubblicazione»).
 - Provare con i ragazzi le misure dei gradi e il tracciamento con il dito.
 - Provare con i ragazzi lo spazio dei programmi in Impresa e Leggenda.
