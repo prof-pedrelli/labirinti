@@ -1,4 +1,4 @@
-/* La strada più corta – stili della sola app (gli altri sono in shared/css/traccia.css e shared/core/css) */
+/* La strada più corta – stili della sola app (gli altri sono in shared/css/traccia.css e nel nucleo) */
 #mappa { max-width: 32rem; margin: 0 auto; }
 .conteggio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
 .conteggio p { margin: 0; font-size: 1.15rem; font-weight: 700; }

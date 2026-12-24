@@ -1,6 +1,6 @@
 /* La strada più corta – interfaccia: strade trovate, scelta della più corta, domanda finale, aiuti. La logica è in shared/js/corta.js,
    disegno e gesti sulla mappa in shared/js/mappa-traccia.js.
-   Sessione, gradi suggeriti, tessere, zona dei pulsanti e Resoconto sono nel codice comune (shared/core): qui si chiamano solo
+   Sessione, gradi suggeriti, tessere, zona dei pulsanti e Resoconto sono nel nucleo comune: qui si chiamano solo
    session.record(), progress.saveGame() e actions.solution(). */
 (function () {
 'use strict';
