@@ -805,3 +805,9 @@ html[data-reduce-motion="true"] .level-note--maestro { animation: none; }
 }
 @media print { :root[data-sessione][data-cornice="on"] body::before { display: none; } }
 @media (max-width: 600px) { .tile__btn, .tile__txt { min-width: 1.9rem; height: 1.9rem; } }
+
+/* «Come si usa»: pulsante accanto al nome dell'app (layout.js). Su telefono resta la sola icona. */
+.ll-rules-btn { min-width: 40px; }
+@media (max-width: 520px) {
+  .ll-rules-btn .ll-btn-testo { display: none; }
+}
