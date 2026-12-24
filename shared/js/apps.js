@@ -38,6 +38,34 @@ LogicaLab.apps = [
     status: 'ready'
   },
   {
+    id: 'la-strada-piu-corta',
+    gruppo: 'percorrere',
+    livello: 2,
+    title: 'La strada più corta',
+    description: 'All\'uscita si arriva per più strade. Confrontale, trova la più corta e spiega perché lo è.',
+    icon: '📏',
+    fasce: {
+      base: {
+        livello: 'passeggiata', significato: 'Labirinto 5 × 5, da 2 a 4 strade',
+        dettagli: ['Le strade sono poche: puoi trovarle tutte e contare i passi.']
+      },
+      intermedio: {
+        livello: 'sfida', significato: 'Labirinto 7 × 7, da 5 a 12 strade',
+        dettagli: ['Trovarle tutte è lungo: conviene confrontare solo i tratti in cui due strade si separano.']
+      },
+      avanzato: {
+        livello: 'impresa', significato: 'Labirinto 9 × 9, l\'occhio inganna',
+        dettagli: ['Le strade sono da 8 a 20.', 'Almeno a un bivio la strada più corta si allontana dall\'uscita, mentre un\'altra ci si avvicina.']
+      },
+      maestro: {
+        livello: 'leggenda', significato: 'Labirinto 10 × 10 con il fango',
+        dettagli: ['Entrare in una casella di fango vale 3 passi.', 'La strada con meno caselle non è quella con meno passi.', 'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.']
+      }
+    },
+    path: 'apps/la-strada-piu-corta/index.html',
+    status: 'ready'
+  },
+  {
     id: 'guida-il-robot',
     gruppo: 'spiegare',
     livello: 1,

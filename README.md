@@ -13,9 +13,12 @@ shared/js/apps.js          registro delle app: gruppi, descrizioni, quattro grad
 shared/js/labirinto.js     motore: generazione degli schemi, soluzione, bivi, aiuti (nessuna interfaccia)
 shared/js/robot.js          motore di «Guida il robot»: schemi, esecuzione dei programmi, aiuti (usa labirinto.js)
 shared/js/errori.js         motore di «Trova gli errori»: programmi con errori, correzioni, aiuti (usa robot.js)
+shared/js/corta.js          motore di «La strada più corta»: labirinti con più strade, passi, confronto (usa labirinto.js)
+shared/js/mappa-traccia.js  mappa da tracciare con dito, mouse o frecce, comune a «Trova la strada» e «La strada più corta»
+shared/css/traccia.css      stili comuni alle stesse due app
 shared/js/mappa-robot.js    mappa con il robot e icone, comuni a «Guida il robot» e «Trova gli errori»
-shared/css/robot.css        stili comuni alle stesse due app
-shared/js/*.test.js         controlli sui tre motori
+shared/css/robot.css        stili comuni a queste ultime due
+shared/js/*.test.js         controlli sui quattro motori
 ```
 
 ## Parti comuni: il nucleo
@@ -26,7 +29,7 @@ L'identità della suite è in `shared/js/suite.js`.
 
 ## Prova in locale
 
-Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js` e `node shared/js/errori.test.js`.
+Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js`, `node shared/js/errori.test.js` e `node shared/js/corta.test.js` (con il nome di un grado in fondo controlla solo quello).
 
 ## Pubblicazione
 
@@ -41,6 +44,14 @@ GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a bra
 - Impresa (10 × 10, una tappa) e Leggenda (12 × 12, tre tappe): ci sono più strade, ma una sola tocca tutte le tappe senza ripassare sulla stessa casella.
 - La Leggenda si apre con il patto comune alle suite: una sessione con l'obiettivo raggiunto, 10 prove Impresa risolte, un obiettivo nella sessione in corso.
 - Tre aiuti graduali (la strada va bene?, quale bivio, da che parte); dopo il terzo si sblocca «Mostra la soluzione».
+
+## La strada più corta
+
+- Più strade portano all'uscita e una sola è la più corta. Ogni strada completa resta in elenco con i suoi passi; per dichiarare «Questa è la più corta» ne servono almeno due, così c'è sempre un confronto.
+- La motivazione è una domanda: un'altra strada si separa dalla soluzione tra due cerchi, e bisogna dire quanti passi in più farebbe. Se possibile è una strada che lo studente non ha trovato. Lo schema è risolto quando la risposta è giusta; sbagliare non costa niente.
+- Passeggiata (5 × 5, 2–4 strade). Sfida (7 × 7, 5–12 strade). Impresa (9 × 9, 8–20 strade): almeno a un bivio la più corta si allontana dall'uscita mentre un'altra ci si avvicina. Leggenda (10 × 10, 10–30 strade): entrare nel fango vale 3 passi, e la strada con meno caselle non è quella con meno passi. Stesso patto d'ingresso.
+- **Cambiare il generatore o `GRADI` in `corta.js` cambia gli schemi numerati.** Lo stesso vale per `scava`, `aggiungiAnelli` e `tutteLeStrade` di `labirinto.js`.
+- Tre aiuti graduali (quanti passi fa la più corta, quale bivio, da che parte); durante la domanda finale riguardano i due tratti da contare.
 
 ## Guida il robot
 
@@ -65,3 +76,4 @@ GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a bra
 - Provare con i ragazzi le misure dei gradi e il tracciamento con il dito.
 - Provare con i ragazzi lo spazio dei programmi in Impresa e Leggenda.
 - Provare con i ragazzi quanti errori mettere in ogni grado di «Trova gli errori».
+- Provare con i ragazzi se la domanda finale di «La strada più corta» è chiara e se le misure dei gradi sono giuste.
