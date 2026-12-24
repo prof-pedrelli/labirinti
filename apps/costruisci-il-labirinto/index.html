@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Costruisci il labirinto – Labirinti</title>
+  <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/base.css">
+  <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/temi-suite.css">
+  <link rel="stylesheet" href="https://prof-pedrelli.github.io/nucleo/v1/css/themes.css">
+  <script src="../../shared/js/suite.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/settings.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-root="../../" data-app="costruisci-il-labirinto">
+  <main class="container stack">
+
+    <h1>Costruisci il labirinto</h1>
+
+    <section class="play-layout play-layout--3">
+
+      <details class="card rules-panel" id="rules-details" open>
+        <summary><h2>Come si usa</h2></summary>
+        <ul>
+          <li><strong>Obiettivo:</strong> la griglia è quasi vuota. Metti i muri e trasformala in un labirinto che rispetti tutte le richieste scritte sotto.</li>
+          <li><strong>Mettere un muro:</strong> tocca la linea tra due caselle. Toccala di nuovo per toglierlo. Puoi anche trascinare lungo le linee per metterne o toglierne più di uno.</li>
+          <li><strong>I muri scuri</strong> ci sono già e non si possono togliere: il labirinto va costruito intorno a loro.</li>
+          <li><strong>Caselle chiuse:</strong> da ogni casella si deve poter arrivare a tutte le altre.</li>
+          <li><strong>Giro chiuso:</strong> parti da una casella e ci torni senza rifare lo stesso passaggio. Anche quattro caselle senza muri in mezzo sono un giro chiuso.</li>
+          <li><strong>Lunghezza e vicoli ciechi:</strong> le caselle di una strada si contano comprese entrata e uscita. Un vicolo cieco è una casella con un solo passaggio; entrata e uscita non contano.</li>
+          <li><strong>Le soluzioni sono tante:</strong> va bene qualunque labirinto che rispetti le richieste. Con lo stesso numero, un compagno può costruirne uno diverso dal tuo.</li>
+          <li><strong>Con la tastiera:</strong> muoviti con le frecce; Maiuscolo e una freccia mettono o tolgono il muro da quel lato.</li>
+          <li>Puoi chiedere un aiuto quando vuoi: è una strategia come un'altra.</li>
+        </ul>
+      </details>
+
+      <div class="game-col stack">
+        <div id="board-wrap" class="board-wrap">
+          <svg id="griglia" tabindex="0" role="application" aria-label="Griglia da trasformare in labirinto. Muoviti con le frecce; Maiuscolo e una freccia mettono o tolgono il muro da quel lato."></svg>
+        </div>
+        <div id="voce" class="solo-voce" aria-live="polite"></div>
+        <div class="lavoro">
+          <h2 id="titolo-richieste">Il labirinto deve essere così</h2>
+          <ul id="richieste" class="richieste" aria-labelledby="titolo-richieste"></ul>
+          <p id="legenda" class="legenda" hidden><span><i class="campione campione--giro"></i> in un giro chiuso</span> <span><i class="campione campione--chiusa"></i> non ci si arriva</span></p>
+          <div id="fase" class="fase">
+            <p id="conta"></p>
+            <button id="btn-pronto" type="button" class="btn btn--primary">Controlla il labirinto</button>
+          </div>
+        </div>
+        <p id="stato" class="stato" role="status" aria-live="polite"></p>
+        <div class="topbar">
+          <label for="level">Grado di difficoltà:</label>
+          <select id="level" class="btn"></select>
+        </div>
+        <form id="modulo" class="numero" novalidate>
+          <label for="numero">Numero dello schema:</label>
+          <input id="numero" class="text-input" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="nota-numero">
+          <button class="btn">Apri</button>
+          <p id="nota-numero">Stesso grado e stesso numero danno le stesse richieste a tutta la classe.</p>
+        </form>
+      </div>
+
+      <aside class="card side-panel stack" aria-label="Azioni, messaggi e sessione">
+        <div class="zone zone-op stack" role="group" aria-label="Comandi">
+          <div class="btn-row btn-row--2">
+            <button id="btn-undo" class="btn btn--ghost"><span aria-hidden="true">↶</span> Annulla</button>
+            <button id="btn-restart" class="btn btn--ghost"><span aria-hidden="true">↺</span> Ricomincia</button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-hint" class="btn btn--ghost"><span aria-hidden="true">💡</span> Fornisci aiuto</button>
+          </div>
+        </div>
+        <div class="zone zone-exit stack" role="group" aria-label="Uscita dallo schema">
+          <div class="btn-row">
+            <button id="btn-reveal" class="btn">Mostra la soluzione</button>
+          </div>
+          <button id="btn-new" class="btn side-panel__new"><span aria-hidden="true">↻</span> Cambia schema</button>
+        </div>
+        <div id="pane-msg" class="stack">
+          <p id="side-empty" class="side-empty"></p>
+          <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+        <details class="ses-details">
+          <summary><span id="progress" class="progress-note"></span></summary>
+          <div id="pane-ses"></div>
+        </details>
+      </aside>
+
+    </section>
+
+  </main>
+
+  <script src="../../shared/js/apps.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/ui.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/personalizza.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/progress.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/levels.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/messages.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/session.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/certificate.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/session-text.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/session-sound.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/session-ui.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/header.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/layout.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/level-hints.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/grade-info.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/actions-zone.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/tiles-core.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/time-bar.js"></script>
+  <script src="https://prof-pedrelli.github.io/nucleo/v1/js/tiles.js"></script>
+  <script src="../../shared/js/labirinto.js"></script>
+  <script src="../../shared/js/costruisci.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

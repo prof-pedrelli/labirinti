@@ -15,11 +15,12 @@ shared/js/robot.js          motore di «Guida il robot»: schemi, esecuzione dei
 shared/js/errori.js         motore di «Trova gli errori»: programmi con errori, correzioni, aiuti (usa robot.js)
 shared/js/corta.js          motore di «La strada più corta»: labirinti con più strade, passi, confronto (usa labirinto.js)
 shared/js/grafo.js          motore di «Dal labirinto alla mappa»: punti, collegamenti, mappa ridisegnata (usa labirinto.js)
+shared/js/costruisci.js     motore di «Costruisci il labirinto»: richieste, controllo dei muri, aiuti (usa labirinto.js)
 shared/js/mappa-traccia.js  mappa da tracciare con dito, mouse o frecce, comune a «Trova la strada» e «La strada più corta»
 shared/css/traccia.css      stili comuni alle stesse due app
 shared/js/mappa-robot.js    mappa con il robot e icone, comuni a «Guida il robot» e «Trova gli errori»
 shared/css/robot.css        stili comuni a queste ultime due
-shared/js/*.test.js         controlli sui cinque motori
+shared/js/*.test.js         controlli sui sei motori
 ```
 
 ## Parti comuni: il nucleo
@@ -30,7 +31,7 @@ L'identità della suite è in `shared/js/suite.js`.
 
 ## Prova in locale
 
-Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js`, `node shared/js/errori.test.js`, `node shared/js/corta.test.js` e `node shared/js/grafo.test.js` (con il nome di un grado in fondo controlla solo quello).
+Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js`, `node shared/js/errori.test.js`, `node shared/js/corta.test.js`, `node shared/js/grafo.test.js` e `node shared/js/costruisci.test.js` (con il nome di un grado in fondo controlla solo quello).
 
 ## Pubblicazione
 
@@ -81,7 +82,17 @@ GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a bra
 - **Cambiare il generatore o `GRADI` in `grafo.js` cambia gli schemi numerati.** Lo stesso vale per `scava` e `aggiungiAnelli` di `labirinto.js`.
 - Tre aiuti graduali in ogni fase (quanti, dove guardare, che cosa fare); dopo il terzo si sblocca «Mostra la soluzione».
 
+## Costruisci il labirinto
+
+- Si mettono i muri in una griglia quasi vuota. Alcuni muri ci sono già e non si tolgono. Va bene qualunque labirinto che rispetti le richieste, non solo quello da cui è nato lo schema.
+- Passeggiata (5 × 5, 7 muri dati): si arriva a ogni casella e non ci sono giri chiusi; le caselle da sistemare sono colorate a ogni muro. Sfida (6 × 6, 11 dati): anche la strada di lunghezza decisa, e si controlla a richiesta. Impresa (6 × 6, 8 dati): anche il numero di vicoli ciechi. Leggenda (7 × 7, 13 dati): un solo giro chiuso, che crea due strade di lunghezze decise, e il numero di vicoli ciechi. Stesso patto d'ingresso.
+- Con le stesse dimensioni e gli stessi giri il numero di muri interni è sempre lo stesso (16 in Passeggiata): il messaggio finale lo fa notare e chiede perché.
+- «Controlla il labirinto» dice quali richieste mancano, non dove. Tre aiuti graduali (che cosa non torna, dove guardare, quale muro); gli aiuti puntano al labirinto riuscito più simile a quello dello studente (`meta` in `costruisci.js`). Dopo il terzo si sblocca «Mostra la soluzione», che mostra quello stesso labirinto.
+- **Cambiare il generatore o `GRADI` in `costruisci.js` cambia gli schemi numerati.** Lo stesso vale per `scava` e `aggiungiAnelli` di `labirinto.js`.
+
 ## Da fare
+
+- Provare con i ragazzi quanti muri dare già messi in «Costruisci il labirinto» e se «giro chiuso» è chiaro.
 
 - Provare con i ragazzi le misure dei gradi di «Dal labirinto alla mappa» e se la domanda della Leggenda è chiara.
 
