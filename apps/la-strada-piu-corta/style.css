@@ -1,0 +1,14 @@
+/* La strada più corta – stili della sola app (gli altri sono in shared/css/traccia.css e shared/core/css) */
+#mappa { max-width: 32rem; margin: 0 auto; }
+.conteggio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.conteggio p { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.stato { margin: 0; min-height: 1.5em; }
+#scelta h2, .domanda h2 { font-size: 1rem; margin: 0 0 .35rem; }
+.strade { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: 3.6rem; padding: .5rem; margin-bottom: .5rem; background: var(--surface-2); border-radius: var(--radius-sm); }
+.strade p { margin: 0; color: var(--text-soft); }
+.strade .btn { padding: .4rem .7rem; }
+.strade .btn[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.domanda { padding: .75rem; border: 2px solid var(--hint); border-radius: var(--radius-sm); }
+.domanda p { margin: 0 0 .6rem; }
+.domanda p:last-child { margin: .6rem 0 0; }
+.domanda .btn { min-width: 4.5rem; }

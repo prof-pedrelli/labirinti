@@ -1,5 +1,5 @@
 /* Labirinti – motore di «Trova la strada»: genera gli schemi e risponde alle domande sul percorso.
-   «Guida il robot» (robot.js) ne riusa i numeri casuali ripetibili e lo scavo.
+   «Guida il robot» (robot.js) e «La strada più corta» (corta.js) ne riusano i numeri casuali ripetibili, lo scavo e le ricerche.
    Solo logica, nessuna interfaccia: funziona nel browser (window.Labirinto) e in Node (require).
    Una cella è un numero: riga * n + colonna. */
 (function (root, factory) {
@@ -196,5 +196,5 @@
     return { bivio: b, casella: l.soluzione[l.soluzione.indexOf(da) + 1] };
   }
 
-  return { GRADI, MAX_NUMERO, casuale, vicine, scava, crea, misura, strada, tutteLeStrade, bivio, mancano, completa, vaBene, prossimoBivio, direzione };
+  return { GRADI, MAX_NUMERO, casuale, vicine, scava, aggiungiAnelli, crea, misura, strada, tutteLeStrade, bivio, mancano, completa, vaBene, prossimoBivio, direzione };
 });

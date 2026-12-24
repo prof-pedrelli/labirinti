@@ -1,4 +1,4 @@
-/* Trova la strada – stili della sola app (il resto è in shared/core/css) */
+/* Labirinti – stili comuni a «Trova la strada» e «La strada più corta»: mappa da tracciare e numero dello schema */
 #mappa { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; border-radius: var(--radius-sm); }
 #mappa:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 #mappa text { font-family: var(--font); font-weight: 600; fill: var(--text-soft); }
