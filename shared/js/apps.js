@@ -5,7 +5,8 @@ window.LogicaLab = window.LogicaLab || {};
 
 LogicaLab.gruppi = [
   { id: 'percorrere', titolo: 'Percorrere', descrizione: 'Trova la strada giusta in un labirinto visto dall\'alto.', ordine: 1 },
-  { id: 'spiegare', titolo: 'Spiegare', descrizione: 'Descrivi una strada così bene che un robot la possa seguire.', ordine: 2 }
+  { id: 'spiegare', titolo: 'Spiegare', descrizione: 'Descrivi una strada così bene che un robot la possa seguire.', ordine: 2 },
+  { id: 'costruire', titolo: 'Costruire', descrizione: 'Trasforma un labirinto in una mappa fatta solo di punti e linee.', ordine: 3 }
 ];
 
 LogicaLab.apps = [
@@ -119,6 +120,34 @@ LogicaLab.apps = [
       }
     },
     path: 'apps/trova-gli-errori/index.html',
+    status: 'ready'
+  },
+  {
+    id: 'dal-labirinto-alla-mappa',
+    gruppo: 'costruire',
+    livello: 1,
+    title: 'Dal labirinto alla mappa',
+    description: 'Tieni solo i punti che contano, collegali tra loro e usa la mappa che hai costruito.',
+    icon: '🗺️',
+    fasce: {
+      base: {
+        livello: 'passeggiata', significato: 'Labirinto 5 × 5, da 6 a 9 punti',
+        dettagli: ['I punti da trovare sono pochi.', 'Quando un collegamento è giusto, il suo corridoio si colora nel labirinto.']
+      },
+      intermedio: {
+        livello: 'sfida', significato: 'Labirinto 6 × 6, da 10 a 13 punti',
+        dettagli: ['I punti sono di più e i corridoi non si colorano: segui ogni corridoio fino al punto successivo.']
+      },
+      avanzato: {
+        livello: 'impresa', significato: 'Labirinto 7 × 7 con giri chiusi',
+        dettagli: ['Sulla mappa ci sono dei giri chiusi: all\'uscita si arriva per più vie.', 'Alla fine cerchi la via con meno collegamenti.']
+      },
+      maestro: {
+        livello: 'leggenda', significato: 'Labirinto 8 × 8, la mappa cambia forma',
+        dettagli: ['I punti sono da 13 a 18, con più giri chiusi.', 'Alla fine riconosci tre punti nella stessa mappa disegnata in un altro modo.', 'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.']
+      }
+    },
+    path: 'apps/dal-labirinto-alla-mappa/index.html',
     status: 'ready'
   }
 ];
