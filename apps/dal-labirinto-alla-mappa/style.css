@@ -1,0 +1,32 @@
+/* Dal labirinto alla mappa – stili della sola app (gli altri sono nel nucleo) */
+/* Labirinto e mappa stanno affiancati: qui la scheda dello schema è più larga che nelle altre app. */
+:root { --col-gioco: min(680px, max(600px, calc(100vh - 300px))); }
+.game-col { container-type: inline-size; }
+.coppia { display: grid; gap: .75rem; justify-items: center; }
+@container (min-width: 28rem) { .coppia { grid-template-columns: 1.25fr 1fr; align-items: start; } .coppia--altra { grid-template-columns: 1fr 1.4fr; } }
+.coppia figure { margin: 0; width: 100%; max-width: 23rem; }
+.coppia figcaption { font-weight: 700; text-align: center; margin-bottom: .2rem; }
+.coppia svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; border-radius: var(--radius-sm); }
+#labirinto { cursor: pointer; touch-action: manipulation; }
+#labirinto[data-fase="collegamenti"] { touch-action: none; }
+#labirinto:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+#labirinto:not(:focus-visible) .cursore { display: none; }
+#mappa { background: var(--surface-2); }
+#mappa [data-p] { cursor: pointer; }
+#mappa [data-p]:focus { outline: none; }
+#mappa [data-p]:focus-visible .anello { stroke: var(--focus); }
+.coppia text { font-family: var(--font); font-weight: 700; }
+.fase { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.fase[hidden] { display: none; }
+.fase p { margin: 0; flex: 1 1 14rem; }
+.stato { margin: 0; min-height: 3em; }
+.domanda { padding: .75rem; border: 2px solid var(--hint); border-radius: var(--radius-sm); }
+.domanda h2 { font-size: 1rem; margin: 0 0 .35rem; }
+.domanda p { margin: 0; }
+.domanda .row { margin-top: .6rem; }
+.domanda .btn { min-width: 4.5rem; }
+.numero { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.numero label { font-weight: 600; }
+.numero input { width: 5.5rem; }
+.numero p { flex-basis: 100%; margin: 0; font-size: .9rem; color: var(--text-soft); }
+.solo-voce { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

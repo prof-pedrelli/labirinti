@@ -14,11 +14,12 @@ shared/js/labirinto.js     motore: generazione degli schemi, soluzione, bivi, ai
 shared/js/robot.js          motore di «Guida il robot»: schemi, esecuzione dei programmi, aiuti (usa labirinto.js)
 shared/js/errori.js         motore di «Trova gli errori»: programmi con errori, correzioni, aiuti (usa robot.js)
 shared/js/corta.js          motore di «La strada più corta»: labirinti con più strade, passi, confronto (usa labirinto.js)
+shared/js/grafo.js          motore di «Dal labirinto alla mappa»: punti, collegamenti, mappa ridisegnata (usa labirinto.js)
 shared/js/mappa-traccia.js  mappa da tracciare con dito, mouse o frecce, comune a «Trova la strada» e «La strada più corta»
 shared/css/traccia.css      stili comuni alle stesse due app
 shared/js/mappa-robot.js    mappa con il robot e icone, comuni a «Guida il robot» e «Trova gli errori»
 shared/css/robot.css        stili comuni a queste ultime due
-shared/js/*.test.js         controlli sui quattro motori
+shared/js/*.test.js         controlli sui cinque motori
 ```
 
 ## Parti comuni: il nucleo
@@ -29,7 +30,7 @@ L'identità della suite è in `shared/js/suite.js`.
 
 ## Prova in locale
 
-Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js`, `node shared/js/errori.test.js` e `node shared/js/corta.test.js` (con il nome di un grado in fondo controlla solo quello).
+Basta aprire `index.html` nel browser. I controlli sul motore: `node shared/js/labirinto.test.js`, `node shared/js/robot.test.js`, `node shared/js/errori.test.js`, `node shared/js/corta.test.js` e `node shared/js/grafo.test.js` (con il nome di un grado in fondo controlla solo quello).
 
 ## Pubblicazione
 
@@ -71,7 +72,18 @@ GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a bra
 - I labirinti vengono da `robot.js` con numeri oltre 9999, quindi non sono quelli di «Guida il robot». **Cambiare il generatore o `GRADI` in `robot.js` o `errori.js` cambia gli schemi numerati.**
 - Tre aiuti graduali (le correzioni vanno bene?, in quale zona guardare, quale istruzione e che tipo di errore); dopo il terzo si sblocca «Mostra la soluzione».
 
+## Dal labirinto alla mappa
+
+- Il labirinto si riduce a punti (entrata, uscita, bivi, vicoli ciechi) e collegamenti (i corridoi tra due punti). Prima si segnano i punti, poi si collegano, infine si usa la mappa per rispondere a una domanda. Le curve non sono punti.
+- «Ho segnato tutti i punti» e «La mappa è completa» dicono che tipo di cosa manca o è di troppo, non dove. Si può controllare quante volte si vuole.
+- Passeggiata (5 × 5, 6–9 punti): il corridoio di un collegamento giusto si colora. Sfida (6 × 6, 10–13 punti): non si colora. Impresa (7 × 7, 11–15 punti): tre giri chiusi. In questi gradi la domanda è quanti collegamenti servono, come minimo, dall'entrata all'uscita.
+- Leggenda (8 × 8, 13–18 punti, quattro giri chiusi): si riconoscono tre punti nella stessa mappa disegnata in un altro modo. Il generatore sceglie solo punti che i collegamenti distinguono da tutti gli altri. Stesso patto d'ingresso.
+- **Cambiare il generatore o `GRADI` in `grafo.js` cambia gli schemi numerati.** Lo stesso vale per `scava` e `aggiungiAnelli` di `labirinto.js`.
+- Tre aiuti graduali in ogni fase (quanti, dove guardare, che cosa fare); dopo il terzo si sblocca «Mostra la soluzione».
+
 ## Da fare
+
+- Provare con i ragazzi le misure dei gradi di «Dal labirinto alla mappa» e se la domanda della Leggenda è chiara.
 
 - Provare con i ragazzi le misure dei gradi e il tracciamento con il dito.
 - Provare con i ragazzi lo spazio dei programmi in Impresa e Leggenda.
