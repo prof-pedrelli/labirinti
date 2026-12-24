@@ -6,7 +6,7 @@ window.LogicaLab = window.LogicaLab || {};
 LogicaLab.gruppi = [
   { id: 'percorrere', titolo: 'Percorrere', descrizione: 'Trova la strada giusta in un labirinto visto dall\'alto.', ordine: 1 },
   { id: 'spiegare', titolo: 'Spiegare', descrizione: 'Descrivi una strada così bene che un robot la possa seguire.', ordine: 2 },
-  { id: 'costruire', titolo: 'Costruire', descrizione: 'Trasforma un labirinto in una mappa fatta solo di punti e linee.', ordine: 3 }
+  { id: 'costruire', titolo: 'Costruire', descrizione: 'Trasforma un labirinto in una mappa di punti e linee, poi costruiscine uno tuo.', ordine: 3 }
 ];
 
 LogicaLab.apps = [
@@ -148,6 +148,34 @@ LogicaLab.apps = [
       }
     },
     path: 'apps/dal-labirinto-alla-mappa/index.html',
+    status: 'ready'
+  },
+  {
+    id: 'costruisci-il-labirinto',
+    gruppo: 'costruire',
+    livello: 2,
+    title: 'Costruisci il labirinto',
+    description: 'Metti i muri in una griglia quasi vuota e crea un labirinto che rispetti tutte le richieste.',
+    icon: '🧱',
+    fasce: {
+      base: {
+        livello: 'passeggiata', significato: 'Griglia 5 × 5, due richieste',
+        dettagli: ['Si deve arrivare a ogni casella e non ci devono essere giri chiusi.', 'Le caselle da sistemare sono colorate e si aggiornano a ogni muro.']
+      },
+      intermedio: {
+        livello: 'sfida', significato: 'Griglia 6 × 6, strada su misura',
+        dettagli: ['Anche la lunghezza della strada dall\'entrata all\'uscita è decisa.', 'Le caselle non si colorano: controlli tu quando pensi di avere finito.']
+      },
+      avanzato: {
+        livello: 'impresa', significato: 'Griglia 6 × 6, anche i vicoli ciechi',
+        dettagli: ['Sono decisi sia la lunghezza della strada sia il numero di vicoli ciechi.', 'I muri già messi sono di meno: spostarne uno può cambiare due cose insieme.']
+      },
+      maestro: {
+        livello: 'leggenda', significato: 'Griglia 7 × 7, due strade diverse',
+        dettagli: ['Ci deve essere un solo giro chiuso, che crea due strade di lunghezza decisa.', 'È deciso anche il numero di vicoli ciechi.', 'Ci vogliono pazienza e metodo; puoi sempre chiedere un aiuto.']
+      }
+    },
+    path: 'apps/costruisci-il-labirinto/index.html',
     status: 'ready'
   }
 ];
