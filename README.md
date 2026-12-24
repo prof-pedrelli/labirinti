@@ -16,24 +16,13 @@ shared/js/errori.js         motore di «Trova gli errori»: programmi con errori
 shared/js/mappa-robot.js    mappa con il robot e icone, comuni a «Guida il robot» e «Trova gli errori»
 shared/css/robot.css        stili comuni alle stesse due app
 shared/js/*.test.js         controlli sui tre motori
-shared/core/               parti comuni alle suite, copiate da Logica Lab: NON si modificano qui
-tools/aggiorna-da-logica-lab.js
 ```
 
-## Parti comuni con Logica Lab
+## Parti comuni: il nucleo
 
-Sessioni, tessere, Resoconto, Traguardi, gradi suggeriti, zona dei pulsanti, impostazioni, stili e caratteri vengono da Logica Lab. Per aggiornarli, con i due repo uno accanto all'altro:
-
-```
-node tools/aggiorna-da-logica-lab.js            copia i file
-node tools/aggiorna-da-logica-lab.js --check    dice se le copie sono aggiornate
-```
-
-Lo script va lanciato **a ogni novità di Logica Lab**: oggi nessuno lo fa da solo. Si ferma se trova un file comune non ancora classificato o che nessuna pagina carica.
-
-Lo script cambia solo il nome della suite (testi e logo) e le chiavi di salvataggio (`labirinti.` al posto di `logicalab.`): così le sessioni delle due suite restano separate anche se stanno allo stesso indirizzo. L'oggetto JavaScript si chiama ancora `LogicaLab`, come nell'originale.
-
-Una nuova app segue le convenzioni di pagina di Logica Lab (`data-app`, `#level`, `#feedback`, `#btn-new`, …: vedi il suo README) e aggiunge una voce in `shared/js/apps.js`.
+Testata, sessioni, Resoconto, «Personalizza», «Come si usa», impostazioni, temi e caratteri stanno nel repo [`nucleo`](https://github.com/prof-pedrelli/nucleo)
+e le pagine li caricano da `https://prof-pedrelli.github.io/nucleo/v1/`. **Si modificano solo là**, anche dove questo file dice ancora `shared/js/…` o `shared/css/…`.
+L'identità della suite è in `shared/js/suite.js`.
 
 ## Prova in locale
 

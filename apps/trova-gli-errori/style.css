@@ -1,4 +1,4 @@
-/* Trova gli errori – stili della sola app (gli altri sono in shared/css/robot.css e shared/core/css) */
+/* Trova gli errori – stili della sola app (gli altri sono in shared/css/robot.css e nel nucleo) */
 .esegui { grid-template-columns: 1.4fr 1fr; }
 .istr.vicino { background: var(--hint-soft); border-color: var(--hint); }
 .istr.corretta { border: 2px dashed var(--brand); }

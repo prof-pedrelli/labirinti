@@ -1,4 +1,4 @@
-/* Guida il robot – stili della sola app (gli altri sono in shared/css/robot.css e shared/core/css) */
+/* Guida il robot – stili della sola app (gli altri sono in shared/css/robot.css e nel nucleo) */
 .tavolozza { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; }
 .tavolozza .btn { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: .15rem; padding: .45rem .25rem; font-size: .9rem; line-height: 1.2; text-align: center; }
 .tavolozza .icona { width: 1.7rem; height: 1.7rem; }

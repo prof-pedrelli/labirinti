@@ -1,5 +1,5 @@
 /* Trova la strada – interfaccia: disegno, tracciamento, segni, aiuti. La logica è in shared/js/labirinto.js.
-   Sessione, gradi suggeriti, tessere, zona dei pulsanti e Resoconto sono nel codice comune (shared/core): qui si chiamano solo
+   Sessione, gradi suggeriti, tessere, zona dei pulsanti e Resoconto sono nel nucleo comune: qui si chiamano solo
    session.record(), progress.saveGame() e actions.solution(). */
 (function () {
 'use strict';
