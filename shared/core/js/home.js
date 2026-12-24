@@ -4,7 +4,7 @@
    - quanti schemi sono stati risolti (da progress.js);
    - «Da riprendere» se c'è una partita salvata non conclusa;
    - «Nuova» se la voce in apps.js ha `nuova: true`.
-   In cima, se ci sono sessioni sul dispositivo, l'elenco «Le tue sessioni» (session-ui.js). */
+   Le sessioni si aprono dal pulsante «Tutte le sessioni» in testata (header.js). */
 (function () {
   const root = document.getElementById('gruppi');
   if (!root) return;
@@ -16,6 +16,15 @@
     if (cls) n.className = cls;
     if (text !== undefined) n.textContent = text;
     return n;
+  }
+
+  /* Logo da shared/loghi/: decorativo, il nome è sempre scritto accanto. */
+  function logo(file, cls) {
+    if (!file) return document.createDocumentFragment();
+    const img = el('img', 'll-logo ' + cls);
+    img.src = 'shared/loghi/' + file;
+    img.alt = '';
+    return img;
   }
 
   /* «Hai risolto 3 sfide», «Hai provato 2 sfide», «Non l'hai ancora provata» */
@@ -34,8 +43,7 @@
     const soon = app.status === 'soon';
     const card = el(soon ? 'div' : 'a', 'card app-card' + (soon ? ' app-card--soon' : ''));
     if (!soon) card.href = app.path;
-    card.appendChild(el('div', 'app-card__icon', app.icon));
-    card.lastChild.setAttribute('aria-hidden', 'true');
+    card.appendChild(logo(app.logo, 'app-card__logo'));
     card.appendChild(el('h3', '', app.title));
     card.appendChild(el('p', '', soon ? 'Sta arrivando: ci stiamo lavorando.' : app.description));
 
@@ -51,8 +59,6 @@
     return card;
   }
 
-  if (LogicaLab.sessionUI && LogicaLab.sessionUI.mountHomeList) LogicaLab.sessionUI.mountHomeList(root);
-
   gruppi.forEach(function (g) {
     const lista = apps.filter(a => a.gruppo === g.id).sort((a, b) => (a.livello || 0) - (b.livello || 0));
     if (!lista.length) return;
@@ -61,6 +67,7 @@
     const head = el('div', 'group__head');
     const h = el('h2', '', g.titolo);
     h.id = 'gr-' + g.id;
+    h.prepend(logo(g.logo, 'group__logo'));
     head.appendChild(h);
     head.appendChild(el('p', 'group__desc', g.descrizione));
     sec.appendChild(head);

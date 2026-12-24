@@ -112,6 +112,7 @@
   }
   function suggerisci() {
     if (fb.hidden || fb.querySelector('.level-suggest')) return;
+    if (window.LogicaLab.replay && LogicaLab.replay.active()) return;      // rifare una prova non cambia i suggerimenti
     if (!fb.classList.contains('feedback--ok') && !fb.classList.contains('feedback--fine')) return;
     annunciaTraguardi();
     const info = S.levelInfo(appId);

@@ -7,22 +7,36 @@ window.LogicaLab = window.LogicaLab || {};
 LogicaLab.progress = (function () {
   const KEY = 'labirinti.progress.v1';
 
+  /* In modalità lezione partite e progressi sono dell'attività, non del dispositivo (activity.js). */
+  function chiave(base) {
+    const a = LogicaLab.activity && LogicaLab.activity.currentId();
+    return a ? base + ':' + a : base;
+  }
+
   function readAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
+    try { return JSON.parse(localStorage.getItem(chiave(KEY))) || {}; }
     catch (e) { return {}; }
   }
   function writeAll(data) {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* modalità privata: ignora */ }
+    try { localStorage.setItem(chiave(KEY), JSON.stringify(data)); } catch (e) { /* modalità privata: ignora */ }
   }
 
   /* Salvataggio della partita in corso (per riprendere dopo una pausa). */
   const GAME_KEY = 'labirinti.game.v1';
   function readGames() {
-    try { return JSON.parse(localStorage.getItem(GAME_KEY)) || {}; }
+    try { return JSON.parse(localStorage.getItem(chiave(GAME_KEY))) || {}; }
     catch (e) { return {}; }
   }
 
   return {
+    /* Il conto della prova in corso (aiuti, risposte da rivedere, «Mostra la soluzione»): finisce nella sessione.
+       level = nome del grado con cui lo schema è nato; saved = il conto salvato con la partita. */
+    newTally(level, saved) {
+      return Object.assign({ level: level, hints: 0, errors: 0, solution: false, moved: false }, saved || {});
+    },
+    /* Vero se sulla prova si è fatto qualcosa: serve per contare quelle lasciate con «Cambia schema». */
+    touched(t) { return !!(t.moved || t.hints || t.errors); },
+
     get(appId) {
       const all = readAll();
       return all[appId] || { tried: 0, solved: 0, best: {} };
@@ -49,9 +63,11 @@ LogicaLab.progress = (function () {
       writeAll(all);
     },
     saveGame(appId, state) {
+      // mentre si rifà una prova la partita in corso resta com'era (replay.js)
+      if (LogicaLab.replay && LogicaLab.replay.active()) return;
       const g = readGames();
       g[appId] = state;
-      try { localStorage.setItem(GAME_KEY, JSON.stringify(g)); } catch (e) { /* ignora */ }
+      try { localStorage.setItem(chiave(GAME_KEY), JSON.stringify(g)); } catch (e) { /* ignora */ }
     },
     loadGame(appId) {
       return readGames()[appId] || null;

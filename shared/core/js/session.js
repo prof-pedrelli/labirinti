@@ -114,6 +114,17 @@ LogicaLab.session = (function () {
 
   function parse(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
 
+  /* ---------- Attività (modalità lezione) ----------
+     Una suite può raggruppare le sessioni di una lezione: LogicaLab.activity.currentId() dà l'id dell'attività aperta.
+     Le sessioni nate intanto lo portano in `activity`; si vedono e si riprendono solo quelle del gruppo in cui si è
+     (dentro un'attività le sue, fuori quelle senza). Le sessioni di un'attività si cancellano tutte insieme,
+     4 ore dopo l'ultima attività di una qualsiasi: così vale anche nelle suite che non conoscono le attività. */
+  function attivita() {
+    const a = LogicaLab.activity;
+    return (a && a.currentId && a.currentId()) || null;
+  }
+  function delGruppo(x) { return (x.activity || null) === attivita(); }
+
   /* Legge l'archivio, converte il formato vecchio e toglie le sessioni scadute. */
   function readDb() {
     let db = null, changed = false;
@@ -132,7 +143,9 @@ LogicaLab.session = (function () {
       if (localStorage.getItem(OLD_KEY) !== null) { localStorage.removeItem(OLD_KEY); }
     } catch (e) { /* ignora */ }
     const now = Date.now();
-    const kept = db.sessions.filter(x => now - x.lastActive <= KEEP_MS);
+    const ultimo = {};
+    db.sessions.forEach(x => { if (x.activity) ultimo[x.activity] = Math.max(ultimo[x.activity] || 0, x.lastActive); });
+    const kept = db.sessions.filter(x => now - (x.activity ? ultimo[x.activity] : x.lastActive) <= KEEP_MS);
     if (kept.length !== db.sessions.length) { db.sessions = kept; changed = true; }
     kept.forEach(function (x) {
       if (senzaTitolo(x)) { x.title = takeTitle(x.startedAt); x.titleAuto = true; changed = true; }   // sessioni nate prima del titolo automatico
@@ -175,13 +188,14 @@ LogicaLab.session = (function () {
     const db = readDb();
     const tid = tabId();
     const s = tid ? find(db, tid) : find(db, db.last);
-    return s && status(s) === 'attiva' ? s : null;
+    return s && delGruppo(s) && status(s) === 'attiva' ? s : null;
   }
 
   /* Crea una nuova sessione attiva in questa scheda. */
   function create(fields) {
     const db = readDb();
     const s = newSession(fields);
+    if (attivita()) s.activity = attivita();
     if (senzaTitolo(s)) { s.title = takeTitle(s.startedAt, db); s.titleAuto = true; }
     db.sessions.push(s);
     db.last = s.id;
@@ -233,7 +247,29 @@ LogicaLab.session = (function () {
     return !!sug && lv.fascia(fascia).ordine > lv.fascia(sug).ordine;
   }
 
-  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped? } */
+  /* I conti di una prova, solo se la suite li passa (così «mancano» resta diverso da «zero»). */
+  function conti(e) {
+    const c = {};
+    if (e.hints !== undefined) c.hints = Number(e.hints) || 0;
+    if (e.errors !== undefined) c.errors = Number(e.errors) || 0;
+    if (e.solution !== undefined) c.solution = !!e.solution;
+    return c;
+  }
+
+  /* Registra una prova lasciata a metà (cambiata senza concluderla). Sta in un elenco a parte, `left`:
+     non entra in conteggi, tessere, obiettivi e Traguardi. Non fa partire una sessione. e = { app, appTitle, level, hints?, errors? } */
+  function leave(e) {
+    const s = current() || (attivita() ? ensure() : null);   // in un'attività conta anche se è la prima cosa che si fa
+    if (!s) return false;
+    update(s.id, function (x) {
+      (x.left = x.left || []).push(Object.assign(
+        { app: e.app, appTitle: e.appTitle, level: e.level, fascia: fasciaOf(e.app, e.level), at: Date.now() }, conti(e)));
+      x.lastActive = Date.now();
+    });
+    return true;
+  }
+
+  /* Registra uno schema concluso. e = { app, appTitle, level, solved, helped?, hints?, errors?, solution?, puzzle? } */
   function record(e) {
     const s = ensure();
     update(s.id, function (x, db) {
@@ -242,9 +278,28 @@ LogicaLab.session = (function () {
         app: e.app, appTitle: e.appTitle, level: e.level, solved: !!e.solved, at: Date.now(),
         fascia: fascia, helped: !!e.helped, forced: isForced(x.entries, e.app, fascia)
       });
+      Object.assign(x.entries[x.entries.length - 1], conti(e));
+      if (e.puzzle) x.entries[x.entries.length - 1].puzzle = e.puzzle;     // lo schema, per poterla rifare
       segnaPortata(x);
       x.lastActive = Date.now();
       db.last = x.id;
+    });
+    notify();
+  }
+
+  /* La prova numero i (da 0) di una sessione, con lo schema se è stato conservato. */
+  function entry(sid, i) {
+    const s = find(readDb(), sid);
+    const e = s && s.entries[i];
+    return e ? { app: e.app, appTitle: e.appTitle, level: e.level, puzzle: e.puzzle || null, redone: !!e.redone } : null;
+  }
+
+  /* Rifatta con successo: resta un segno; esito, conteggi e Traguardi non cambiano. */
+  function replayResult(sid, i) {
+    update(sid, function (x) {
+      if (!x.entries[i]) return;
+      x.entries[i].redone = true;
+      x.lastActive = Date.now();
     });
     notify();
   }
@@ -320,7 +375,7 @@ LogicaLab.session = (function () {
     pausaDiQuestaScheda(id);
     const db = readDb();
     const s = find(db, id);
-    if (!s || s.concludedAt) return false;
+    if (!s || !delGruppo(s) || s.concludedAt) return false;
     const now = Date.now();
     if (s.pausedAt) { (s.pauses = s.pauses || []).push({ from: s.pausedAt, to: now, auto: false }); s.pausedAt = null; }
     else if (now - s.lastActive > PAUSE_MS) { (s.pauses = s.pauses || []).push({ from: s.lastActive, to: now, auto: true }); }
@@ -428,14 +483,14 @@ LogicaLab.session = (function () {
     });
     const apps = Object.keys(byApp).map(k => byApp[k]);
     return {
-      id: s.id, name: s.name, pair: isPair(whoOf(s)), who: whoOf(s), title: s.title, titleAuto: !!s.titleAuto, intent: normIntent(s.intent), goal: s.goal, color: coloreValido(s.color),
+      id: s.id, activity: s.activity || null, name: s.name, pair: isPair(whoOf(s)), who: whoOf(s), title: s.title, titleAuto: !!s.titleAuto, intent: normIntent(s.intent), goal: s.goal, color: coloreValido(s.color),
       status: status(s), startedAt: s.startedAt, lastActive: s.lastActive,
       concludedAt: s.concludedAt, pausedAt: s.pausedAt || null, pauses: (s.pauses || []).slice(), expiresAt: s.lastActive + KEEP_MS, certDownloaded: !!s.certDownloaded, goalSeen: !!s.goalSeen,
       activeMs: s.activeMs,
       total: s.entries.length, solved: s.entries.filter(e => e.solved).length,
       apps: apps, single: apps.length === 1 ? apps[0] : null,
       lastApp: s.entries.length ? s.entries[s.entries.length - 1].app : '',
-      path: s.entries.map(e => ({ app: e.app, appTitle: e.appTitle, level: e.level, fascia: e.fascia || '', solved: !!e.solved, helped: !!e.helped }))
+      path: s.entries.map(e => ({ app: e.app, appTitle: e.appTitle, level: e.level, fascia: e.fascia || '', solved: !!e.solved, helped: !!e.helped, canRedo: !!e.puzzle, redone: !!e.redone }))
     };
   }
 
@@ -449,7 +504,7 @@ LogicaLab.session = (function () {
   /* Tutte le sessioni sul dispositivo (anche in pausa o concluse), la più recente per prima. */
   function list() {
     const tid = tabId();
-    return readDb().sessions.slice().sort((a, b) => b.lastActive - a.lastActive)
+    return readDb().sessions.filter(delGruppo).sort((a, b) => b.lastActive - a.lastActive)
       .map(s => Object.assign(summarize(s), { inQuestaScheda: s.id === tid }));
   }
 
@@ -537,7 +592,7 @@ LogicaLab.session = (function () {
     if (!lv) return [];
     const db = readDb();
     let guidata = false, avanzati = 0;
-    db.sessions.forEach(function (x) {
+    db.sessions.filter(delGruppo).forEach(function (x) {
       if (x.guidedDone || (x.goal && x.goal.type !== 'libera' && goalStatus(summarize(x)).reached)) guidata = true;
       avanzati += x.entries.filter(e => e.app === appId && e.fascia === 'avanzato' && e.solved).length;
     });
@@ -582,7 +637,7 @@ LogicaLab.session = (function () {
     return { fascia: fascia, suggerita: fasciaSuggerita(entries, appId), forzato: isForced(entries, appId, fascia) };
   }
 
-  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
+  return { colori: COLORI, maestroMancano, traguardi, levelInfo, levelCheck, tone, current, record, leave, entry, replayResult, getName, setName, getWho, setWho, end, summary, approxText, clockText, mountPanel,
            start, pause, switchTo, conclude, remove, markCertDownloaded, list,
            setDetails, rename, markGoalSeen, goalStatus, peekTitle };
 })();

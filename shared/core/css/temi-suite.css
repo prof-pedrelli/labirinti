@@ -1,0 +1,35 @@
+/* FILE COPIATO DA LOGICA LAB (shared/css/temi-suite.css) con tools/aggiorna-da-logica-lab.js: non modificarlo qui. */
+/* ==========================================================================
+   Temi della suite («Personalizza» → Aspetto): l'UNICO posto in cui si scrivono i loro colori.
+   Fatto per essere copiato così com'è anche nelle altre suite.
+
+   Cinque colori per tema (sfondo, riquadri, testo, pulsanti, accento), il testo scritto sopra
+   pulsanti e accento, e le sfumature ricavate (scritte per esteso: funzionano anche sui browser vecchi).
+   Qui nascono solo variabili --tema-*: ogni suite le collega alle proprie (in Logica Lab: themes.css).
+   La classe .tema-campione[data-tema] mostra un tema in un riquadro senza applicarlo alla pagina.
+   I colori con un significato (giusto, aiuto, segnalato, schemi) NON stanno qui.
+   ========================================================================== */
+
+/* Chiaro (predefinito) */
+:root[data-tema="chiaro"], .tema-campione[data-tema="chiaro"] {
+  --tema-sfondo: #f4f6f8;  --tema-riquadri: #ffffff;  --tema-testo: #1f2933;  --tema-pulsanti: #1f5fad;  --tema-accento: #f2a33a;
+  --tema-su-pulsanti: #ffffff;  --tema-su-accento: #1f2933;
+  --tema-riquadri-2: #e9edf2;  --tema-testo-tenue: #4a5561;  --tema-linea: #d8dee6;  --tema-bordo: #75808d;
+  --tema-pulsanti-forte: #174a85;  --tema-pulsanti-tenue: #e3edf8;  --tema-pulsanti-linea: #b7ceea;
+}
+
+/* Scuro */
+:root[data-tema="scuro"], .tema-campione[data-tema="scuro"] {
+  --tema-sfondo: #14181f;  --tema-riquadri: #222936;  --tema-testo: #eef1f5;  --tema-pulsanti: #7fb2f0;  --tema-accento: #f5c451;
+  --tema-su-pulsanti: #10151c;  --tema-su-accento: #10151c;
+  --tema-riquadri-2: #2c3444;  --tema-testo-tenue: #b3bccb;  --tema-linea: #38414f;  --tema-bordo: #838da0;
+  --tema-pulsanti-forte: #b3d1f7;  --tema-pulsanti-tenue: #1c2e48;  --tema-pulsanti-linea: #3a5a86;
+}
+
+/* Caldo */
+:root[data-tema="caldo"], .tema-campione[data-tema="caldo"] {
+  --tema-sfondo: #fbf1e4;  --tema-riquadri: #fffaf3;  --tema-testo: #3d2a1e;  --tema-pulsanti: #a8461f;  --tema-accento: #2e7d6b;
+  --tema-su-pulsanti: #ffffff;  --tema-su-accento: #ffffff;
+  --tema-riquadri-2: #f5e8d6;  --tema-testo-tenue: #66503f;  --tema-linea: #e5d4bc;  --tema-bordo: #8f7560;
+  --tema-pulsanti-forte: #863716;  --tema-pulsanti-tenue: #f7e4d6;  --tema-pulsanti-linea: #e6bfa7;
+}

@@ -5,7 +5,7 @@
 
    Come funziona
    - shared/js/settings.js scrive sull'elemento <html> quattro attributi:
-       data-tema   = chiaro | scuro | contrasto | carta
+       data-tema   = chiaro | scuro | caldo (Personalizza) | contrasto (Impostazioni: prevale sul tema)
        data-stati  = standard | daltonici      (colori di «giusto», «attenzione», «segnalato»)
        data-font   = sistema | atkinson | dislessia
        data-spazi  = normale | ampia           (interlinea e spaziatura delle lettere)
@@ -71,20 +71,23 @@
    TEMI
    ========================================================================== */
 
-/* ---- Chiaro (predefinito: i valori sono in base.css; qui solo per chiarezza e per i test) ---- */
-:root[data-tema="chiaro"] {
-  --bg: #f6f7fb;  --surface: #ffffff;  --surface-2: #eef1f8;
-  --text: #1f2430;  --text-soft: #4f576b;
-  --line: #d9dde8;  --control-line: #7a8296;
-  --brand: #3b5bdb;  --brand-dark: #2c46b0;  --brand-soft: #e7ecff;  --brand-line: #c5d0ff;  --on-brand: #ffffff;
+/* ---- Temi di «Personalizza»: i colori sono in temi-suite.css, qui si collegano alle variabili di Logica Lab ---- */
+:root[data-tema="chiaro"], :root[data-tema="scuro"], :root[data-tema="caldo"] {
+  --bg: var(--tema-sfondo);  --surface: var(--tema-riquadri);  --surface-2: var(--tema-riquadri-2);
+  --text: var(--tema-testo);  --text-soft: var(--tema-testo-tenue);
+  --line: var(--tema-linea);  --control-line: var(--tema-bordo);
+  --brand: var(--tema-pulsanti);  --brand-dark: var(--tema-pulsanti-forte);  --brand-soft: var(--tema-pulsanti-tenue);
+  --brand-line: var(--tema-pulsanti-linea);  --on-brand: var(--tema-su-pulsanti);
+  --accento: var(--tema-accento);  --su-accento: var(--tema-su-accento);
+  --focus: var(--tema-pulsanti);
+}
+
+/* Colori con un significato: non dipendono dal tema, hanno solo una versione per i fondi chiari e una per il fondo scuro. */
+:root[data-tema="chiaro"], :root[data-tema="caldo"] {
   --ok: #267a38;    --ok-soft: #e3f6e8;    --ok-line: #b7e4c2;    --ok-text: #1e5e2b;
   --hint: #9a5b00;  --hint-soft: #fff3dc;  --hint-line: #f3d9a4;  --hint-text: #7a4800;
   --mark: #c2255c;  --mark-soft: #ffe3ee;  --mark-line: #f0a9c4;  --mark-text: #8a1c45;
-  --focus: #3b5bdb;
-  --shadow: 0 2px 8px rgba(31, 36, 48, .08);
-  --overlay: rgba(31, 36, 48, .45);
   /* regioni degli schemi (Star Battle) e linee sottili delle celle */
-  --cell-line: rgba(31, 36, 48, .25);
   --r0: #ffd6d6;
   --r1: #d6e8ff;
   --r2: #d9f5d6;
@@ -93,23 +96,16 @@
   --r5: #ffe0c2;
   --r6: #c9f2ef;
   --r7: #f0d9e8;
+  --cell-line: rgba(31, 36, 48, .25);
+  --shadow: 0 2px 8px rgba(31, 36, 48, .08);
+  --overlay: rgba(31, 36, 48, .45);
   color-scheme: light;
 }
-
-/* ---- Scuro: meno abbagliamento, utile con luce bassa o sensibilità alla luce ---- */
 :root[data-tema="scuro"] {
-  --bg: #12151c;  --surface: #1b1f2a;  --surface-2: #252b3a;
-  --text: #e8ebf3;  --text-soft: #aeb6c9;
-  --line: #343b4f;  --control-line: #8089a0;
-  --brand: #7d98ff;  --brand-dark: #b4c3ff;  --brand-soft: #1b2552;  --brand-line: #33449a;  --on-brand: #0b1230;
   --ok: #6fd48a;    --ok-soft: #15351f;    --ok-line: #2b6a3a;    --ok-text: #a6ecb8;
   --hint: #f0b04a;  --hint-soft: #3a2b0e;  --hint-line: #7a5a1c;  --hint-text: #ffd491;
   --mark: #f08ab0;  --mark-soft: #3d1a2a;  --mark-line: #8a3b5c;  --mark-text: #ffc0d6;
-  --focus: #b4c3ff;
-  --shadow: 0 2px 8px rgba(0, 0, 0, .45);
-  --overlay: rgba(0, 0, 0, .65);
   /* regioni degli schemi (Star Battle) e linee sottili delle celle */
-  --cell-line: rgba(255, 255, 255, .25);
   --r0: #5a2a2f;
   --r1: #264a73;
   --r2: #2f5a33;
@@ -118,8 +114,14 @@
   --r5: #6a4426;
   --r6: #1f5a57;
   --r7: #623b57;
+  --cell-line: rgba(255, 255, 255, .25);
+  --shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  --overlay: rgba(0, 0, 0, .65);
   color-scheme: dark;
 }
+
+/* ---- Loghi: i loro colori sono fissi; sui fondi scuri un filo di 1 px fa vedere il bordo (non sposta nulla) ---- */
+:root[data-tema="scuro"] .ll-logo, :root[data-tema="contrasto"] .ll-logo { box-shadow: 0 0 0 1px var(--control-line); }
 
 /* ---- Alto contrasto: nero e giallo, bordi più marcati, link sottolineati ---- */
 :root[data-tema="contrasto"] {
@@ -131,6 +133,7 @@
   --hint: #ffc266;  --hint-soft: #2e1d00;  --hint-line: #ffc266;  --hint-text: #ffd699;
   --mark: #ff9ec8;  --mark-soft: #330016;  --mark-line: #ff9ec8;  --mark-text: #ffc2dc;
   --focus: #ffe14d;
+  --accento: #ffe14d;  --su-accento: #000000;
   --shadow: none;
   --overlay: rgba(0, 0, 0, .8);
   /* regioni degli schemi (Star Battle) e linee sottili delle celle */
@@ -151,37 +154,12 @@
 :root[data-tema="contrasto"] .feedback { border-width: 2px; }
 :root[data-tema="contrasto"] a { text-decoration: underline; text-underline-offset: .15em; }
 
-/* ---- Carta: fondo color crema, niente bianco puro né nero puro (meno affaticamento nella lettura lunga) ---- */
-:root[data-tema="carta"] {
-  --bg: #f3ead3;  --surface: #fbf6e9;  --surface-2: #efe6cf;
-  --text: #2a2419;  --text-soft: #574e3d;
-  --line: #dccfae;  --control-line: #7f7254;
-  --brand: #3550b8;  --brand-dark: #263b8f;  --brand-soft: #e0e4f1;  --brand-line: #b3bde0;  --on-brand: #fffdf5;
-  --ok: #2a6f3a;    --ok-soft: #dfedd8;    --ok-line: #b2d1a6;    --ok-text: #1d4f2a;
-  --hint: #8f5400;  --hint-soft: #f6e6c0;  --hint-line: #e2c987;  --hint-text: #6e4100;
-  --mark: #a8264f;  --mark-soft: #f6dbe0;  --mark-line: #d9a0b0;  --mark-text: #7c1a3a;
-  --focus: #3550b8;
-  --shadow: 0 2px 8px rgba(42, 36, 25, .10);
-  --overlay: rgba(42, 36, 25, .5);
-  /* regioni degli schemi (Star Battle) e linee sottili delle celle */
-  --cell-line: rgba(42, 36, 25, .3);
-  --r0: #f5d3cc;
-  --r1: #d0e0ee;
-  --r2: #d7ebcf;
-  --r3: #f3e5b3;
-  --r4: #e3d6ee;
-  --r5: #f3d9b8;
-  --r6: #c7e6df;
-  --r7: #ecd3df;
-  color-scheme: light;
-}
-
 /* ==========================================================================
    COLORE DELLA SESSIONE
    Cornice, fascia e tessere usano --sess (colore), --sess-on (testo sopra) e --sess-soft (tinta tenue).
    Il colore si sceglie nella sessione (session.js: color) e session-ui.js scrive data-sessione su <html>.
    «Blu» è il predefinito e coincide con il colore della suite (--brand, vedi base.css).
-   Chiaro e carta usano i valori chiari; lo scuro quelli più luminosi; l'alto contrasto resta nero e giallo.
+   Chiaro e caldo usano i valori chiari; lo scuro quelli più luminosi; l'alto contrasto resta nero e giallo.
    Ogni colore è controllato in ogni tema da contrasto.test.js.
    ========================================================================== */
 :root[data-sessione="turchese"], .sess-sw[data-sessione="turchese"] { --sess: #0b7285; --sess-on: #ffffff; --sess-soft: #e3fafc; }
@@ -210,9 +188,9 @@
     --mark-soft: color-mix(in srgb, var(--mark) 14%, var(--surface));
     --mark-line: color-mix(in srgb, var(--mark) 45%, var(--surface));
   }
-  /* chiaro e carta */
+  /* chiaro e caldo */
   :root[data-stati="daltonici"][data-tema="chiaro"],
-  :root[data-stati="daltonici"][data-tema="carta"] {
+  :root[data-stati="daltonici"][data-tema="caldo"] {
     --ok: #00659e;  --ok-text: #003f66;
     --mark: #8f2b6a;  --mark-text: #5e1245;
   }

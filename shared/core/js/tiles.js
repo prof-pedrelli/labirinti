@@ -4,7 +4,7 @@
    - mount(): disegna la scheda della sessione: la tessera colorata (titolo «Sessione …», nomi, orario di inizio, un riquadro con
      «come ci alleniamo» e «cosa vogliamo allenare»,
      «Modifica sessione», «Metti in pausa» e «Concludi sessione»), la riga che si apre sui dettagli (.ses-details), le tessere e, in fondo e staccati,
-     «Resoconto» e «Altre sessioni sul dispositivo». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
+     «Resoconto». Sempre presente: senza sessione invita a iniziarne una. Si aggiorna da sola quando la sessione cambia
      (evento «logicalab:session»). Nessun codice nelle singole app.
      Schermo largo: scheda a sinistra dello schema (colonna in più di .play-layout--3), tessere in griglia.
      Schermo stretto (≤ 860 px) o pagina senza .play-layout: striscia orizzontale sopra lo schema.
@@ -61,6 +61,8 @@ LogicaLab.tiles = (function () {
     tt.appendChild(el('span', 'tiles__modedet', dettaglio));
     m.append(badge, tt);
     come.appendChild(m);
+    const barra = LogicaLab.timeBar && LogicaLab.timeBar.node(sum);   /* solo con obiettivo a minuti (time-bar.js) */
+    if (barra) come.appendChild(barra);
     box.appendChild(come);
 
     const frase = ST.intentText(sum.intent, sum.who && sum.who.pair);
@@ -101,7 +103,7 @@ LogicaLab.tiles = (function () {
     const r = build(sum, { defaultCount: Number(root.getAttribute('data-default-count')) || 0 });
     /* Schema concluso e ancora sulla scacchiera (layout.js): la prova nuova non è iniziata, la tessera dopo resta «da fare»
        e diventa «in corso» solo con «Cambia schema». */
-    if (document.documentElement.dataset.schemaConcluso === 'true') {
+    if (document.documentElement.dataset.schemaConcluso === 'true' && !(LogicaLab.replay && LogicaLab.replay.active())) {
       r.tiles.forEach(function (t) { if (t.kind === 'corso') t.kind = 'fare'; });
     }
     root.setAttribute('aria-label', 'Percorso della sessione: ' + frase(r));
@@ -132,20 +134,29 @@ LogicaLab.tiles = (function () {
     if (r.hidden) list.appendChild(el('li', 'tiles__more', '…'));
     r.tiles.forEach(function (t) {
       const li = el('li', 'tile tile--' + t.kind);
-      const label = etichetta(t);
+      const fatta = SEGNO[t.kind] ? sum.path[t.n - 1] : null;                /* la prova di questa tessera */
+      const label = etichetta(t) + (fatta && fatta.redone ? ' · rifatta con successo' : '');
       const inner = SEGNO[t.kind] ? SEGNO[t.kind] : (t.kind === 'corso' ? SEGNO_ORA : '');
       if (SEGNO[t.kind]) {
         const b = el('button', 'tile__btn', inner);
         b.type = 'button';
         b.setAttribute('aria-label', label);
-        b.addEventListener('click', function () { caption.textContent = label; });
+        b.addEventListener('click', function () {
+          caption.textContent = label;
+          const R = LogicaLab.replay;
+          if (!R || !fatta || !fatta.canRedo || !R.supports(t.app)) return;
+          const rifai = el('button', 'btn tiles__rifai', 'Rifai questa prova');
+          rifai.type = 'button';
+          rifai.addEventListener('click', function () { R.ask(sum.id, t.n - 1); });
+          caption.appendChild(rifai);
+        });
         li.appendChild(b);
       } else {
         li.appendChild(el('span', 'tile__txt', inner));
         li.setAttribute('aria-label', label);
         if (t.kind === 'corso') li.setAttribute('aria-current', 'step');
       }
-      const num = el('small', 'tile__n', String(t.n));          /* il numero: fuori dalla tessera, per tutte */
+      const num = el('small', 'tile__n', String(t.n) + (fatta && fatta.redone ? ' \u21bb' : ''));          /* il numero: fuori dalla tessera, per tutte */
       num.setAttribute('aria-hidden', 'true');
       li.appendChild(num);
       list.appendChild(li);
@@ -169,7 +180,8 @@ LogicaLab.tiles = (function () {
     }
   }
 
-  /* Sotto la tessera, staccati da lei: ciò che sta fuori dall'allenamento (il resoconto e le altre sessioni).
+  /* Sotto la tessera, staccati da lei: ciò che sta fuori dall'allenamento (il resoconto).
+     Le altre sessioni si aprono dalla testata («Tutte le sessioni»).
      Il resoconto non rompe l'incanto dell'allenamento: chi vuole lo apre, chi no lo ignora. */
   function buildReal() {
     const ST = LogicaLab.sessionText, tx = ST.t(false).tessera;
@@ -182,18 +194,10 @@ LogicaLab.tiles = (function () {
       const cur = LogicaLab.session.summary();
       if (cur && LogicaLab.certificate) LogicaLab.certificate.open({ id: cur.id });
     });
-    const bAltre = el('button', 'btn tiles__rbtn', tx.altre(0));
-    bAltre.type = 'button';
-    bAltre.addEventListener('click', function () { if (LogicaLab.sessionUI && LogicaLab.sessionUI.openOthers) LogicaLab.sessionUI.openOthers(); });
-    box.append(bRes, bAltre);
+    box.append(bRes);
     return {
       el: box,
-      update: function (sum) {
-        bRes.hidden = !sum;                                   /* senza sessione in corso non c'è un resoconto da aprire */
-        const altre = LogicaLab.session.list().filter(function (x) { return !x.inQuestaScheda; }).length;
-        const testo = tx.altre(altre);
-        if (bAltre.textContent !== testo) bAltre.textContent = testo;
-      }
+      update: function (sum) { box.hidden = !sum; }          /* senza sessione in corso non c'è un resoconto da aprire */
     };
   }
 

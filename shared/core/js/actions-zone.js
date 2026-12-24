@@ -204,6 +204,8 @@
   L.actions = {
     set: set,
     disponibile: disponibile,
-    solution: function (on) { soluzione = !!on; disegnaSoluzione(); }     // da chiamare in reveal(), prima di finish()
+    solution: function (on) { soluzione = !!on; disegnaSoluzione(); },    // da chiamare in reveal(), prima di finish()
+    /* Rilegge la partita salvata: si usa tornando da «Rifai questa prova» (replay.js). */
+    reload: function () { sbloccata = false; soluzione = false; if (P && P.loadGame && app) daStato(P.loadGame(app), true); }
   };
 })();

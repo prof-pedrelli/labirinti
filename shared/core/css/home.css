@@ -2,7 +2,8 @@
 /* Logica Lab – stili della Home (gruppi e schede). Solo variabili dei temi, nessun colore scritto a mano. */
 .group { display: grid; gap: var(--gap); }
 .group__head { border-bottom: 2px solid var(--line); padding-bottom: .5rem; }
-.group__head h2 { margin: 0; }
+.group__head h2 { margin: 0; display: flex; align-items: center; gap: .5rem; }
+.group__logo { width: 2rem; height: 2rem; flex: none; }
 .group__desc { margin: .25rem 0 0; color: var(--text-soft); }
 
 .app-card__meta {
@@ -14,6 +15,4 @@
 .tag--ok { background: var(--ok-soft); color: var(--ok-text); }
 #gruppi > .group + .group { margin-top: 2rem; }
 
-.home-sessions__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
-.home-sessions__head h2 { margin: 0; }
 .home-sessions__name { font-weight: 600; }

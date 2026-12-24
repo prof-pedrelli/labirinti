@@ -227,7 +227,8 @@ LogicaLab.certificate = (function () {
     if (s0 && s0.status === 'conclusa') {
       const note = document.createElement('p');
       note.className = 'field__help';
-      note.textContent = 'Sessione conclusa: il resoconto resta disponibile fino alle ' + S.clockText(s0.expiresAt) + '.';
+      note.textContent = 'Sessione conclusa: il resoconto resta disponibile ' +
+        (s0.activity ? 'finché l\u2019attività non è conclusa.' : 'fino alle ' + S.clockText(s0.expiresAt) + '.');
       wrap.append(note);
     }
 
@@ -278,5 +279,5 @@ LogicaLab.certificate = (function () {
     redraw();
   }
 
-  return { open, openTraguardo, draw, drawTraguardo, canvasToPdfBlob };
+  return { open, openTraguardo, draw, drawTraguardo, canvasToPdfBlob, download };
 })();

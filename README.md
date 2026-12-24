@@ -29,7 +29,9 @@ node tools/aggiorna-da-logica-lab.js            copia i file
 node tools/aggiorna-da-logica-lab.js --check    dice se le copie sono aggiornate
 ```
 
-Lo script cambia solo il nome della suite e le chiavi di salvataggio (`labirinti.` al posto di `logicalab.`): così le sessioni delle due suite restano separate anche se stanno allo stesso indirizzo. L'oggetto JavaScript si chiama ancora `LogicaLab`, come nell'originale.
+Lo script va lanciato **a ogni novità di Logica Lab**: oggi nessuno lo fa da solo. Si ferma se trova un file comune non ancora classificato o che nessuna pagina carica.
+
+Lo script cambia solo il nome della suite (testi e logo) e le chiavi di salvataggio (`labirinti.` al posto di `logicalab.`): così le sessioni delle due suite restano separate anche se stanno allo stesso indirizzo. L'oggetto JavaScript si chiama ancora `LogicaLab`, come nell'originale.
 
 Una nuova app segue le convenzioni di pagina di Logica Lab (`data-app`, `#level`, `#feedback`, `#btn-new`, …: vedi il suo README) e aggiunge una voce in `shared/js/apps.js`.
 
