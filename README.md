@@ -100,3 +100,10 @@ GitHub Pages, come Logica Lab: Settings → Pages → Source «Deploy from a bra
 - Provare con i ragazzi lo spazio dei programmi in Impresa e Leggenda.
 - Provare con i ragazzi quanti errori mettere in ogni grado di «Trova gli errori».
 - Provare con i ragazzi se la domanda finale di «La strada più corta» è chiara e se le misure dei gradi sono giuste.
+
+## Carico ed esercizi
+
+I criteri comuni alle suite stanno in [`metaprogetto01/didattica/carico-ed-esercizi.md`](https://github.com/prof-pedrelli/metaprogetto01/blob/main/didattica/carico-ed-esercizi.md) (repo privato): leggerlo prima di progettare una prova, senza copiarlo qui.
+
+- **App:** dichiara che cos'è una mossa e quali sono i vincoli (o perché le misure non si applicano).
+- **Prova:** ha i propri valori di Volume, Coordinazione, Spunti e Catena.
